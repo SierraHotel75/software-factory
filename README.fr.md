@@ -16,19 +16,17 @@ Tapez `/software-factory`. Le skill tient un seul entretien de départ (idée, u
 
 ## Installation
 
-Le dépôt n'est pas encore publié. Quand il le sera, `<owner>/<repo>` ci-dessous sera son adresse.
-
 Dans Claude Code :
 
 ```text
-/plugin marketplace add <owner>/<repo>
+/plugin marketplace add SierraHotel75/software-factory
 /plugin install software-factory@software-factory
 ```
 
 Depuis une copie locale du dépôt :
 
 ```text
-git clone https://github.com/<owner>/<repo>.git
+git clone https://github.com/SierraHotel75/software-factory.git
 /plugin marketplace add /chemin/vers/software-factory
 /plugin install software-factory@software-factory
 ```

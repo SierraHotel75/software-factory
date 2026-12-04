@@ -16,19 +16,17 @@ Type `/software-factory`. It runs one upfront intake (idea, users, size, mode, s
 
 ## Installation
 
-The repository is not published yet. When it is, `<owner>/<repo>` below will be its address.
-
 In Claude Code:
 
 ```text
-/plugin marketplace add <owner>/<repo>
+/plugin marketplace add SierraHotel75/software-factory
 /plugin install software-factory@software-factory
 ```
 
 From a local clone:
 
 ```text
-git clone https://github.com/<owner>/<repo>.git
+git clone https://github.com/SierraHotel75/software-factory.git
 /plugin marketplace add /path/to/software-factory
 /plugin install software-factory@software-factory
 ```
