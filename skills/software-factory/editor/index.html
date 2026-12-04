@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Brick editor · software-factory</title>
+  <link rel="stylesheet" href="editor.css">
+</head>
+<body>
+  <a class="skip-link" href="#board">Skip to the board</a>
+
+  <header class="topbar">
+    <div class="topbar-text">
+      <h1>Brick editor</h1>
+      <p class="subtitle">
+        Arrange the skills each phase uses. Nothing is written until you press Save,
+        and only <code>docs/bricks.json</code> is touched.
+      </p>
+    </div>
+    <div class="topbar-actions">
+      <p id="status" class="status" role="status" aria-live="polite">Loading…</p>
+      <button id="save" type="button" disabled>Save</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="errors" class="errors" role="alert" hidden></div>
+
+    <section class="board-section" aria-labelledby="board-heading">
+      <h2 id="board-heading">Phases</h2>
+      <p class="hint">
+        Drag a card between cells, or open its “Move to” menu and choose a phase and moment.
+        Locked bricks cannot be moved or disabled.
+      </p>
+      <div id="board" class="board"></div>
+    </section>
+
+    <aside class="sidebar" aria-labelledby="add-heading">
+      <section class="add-section">
+        <h2 id="add-heading">Add an installed skill</h2>
+        <p class="hint">
+          Skills found in your local folders. A skill with no known source needs an
+          https URL and an install command, or the local choice.
+        </p>
+        <label for="skill-search">Search installed skills</label>
+        <input id="skill-search" type="search" autocomplete="off" placeholder="Filter by name or description">
+        <p id="skill-count" class="hint count" aria-live="polite"></p>
+        <ul id="installed" class="installed"></ul>
+      </section>
+
+      <section id="add-panel" class="add-panel" aria-labelledby="add-panel-heading" hidden>
+        <h2 id="add-panel-heading">New brick</h2>
+        <form id="add-form" novalidate>
+          <p class="add-skill">Skill: <strong id="add-skill-name"></strong></p>
+
+          <label class="field" for="add-phase">Phase
+            <select id="add-phase"></select>
+          </label>
+
+          <label class="field" for="add-moment">Moment
+            <select id="add-moment"></select>
+          </label>
+
+          <label class="check">
+            <input id="add-mandatory" type="checkbox">
+            Mandatory
+          </label>
+
+          <label class="field" for="add-when">When it applies
+            <input id="add-when" type="text" required>
+          </label>
+
+          <fieldset class="source-choice">
+            <legend>Source</legend>
+
+            <label class="check">
+              <input id="source-known" type="radio" name="source-kind" value="known">
+              Known source: <span id="known-source-text"></span>
+            </label>
+
+            <label class="check">
+              <input id="source-url" type="radio" name="source-kind" value="url" checked>
+              Source URL and install command
+            </label>
+
+            <div id="url-fields" class="url-fields">
+              <label class="field" for="add-url">Source URL (https)
+                <input id="add-url" type="url" inputmode="url" placeholder="https://github.com/owner/repo">
+              </label>
+              <label class="field" for="add-install">Install command
+                <input id="add-install" type="text" placeholder="npx skills add owner/repo">
+              </label>
+            </div>
+
+            <label class="check">
+              <input id="source-local" type="radio" name="source-kind" value="local">
+              Local skill (not shareable)
+            </label>
+          </fieldset>
+
+          <div id="add-errors" class="errors form-errors" role="alert" hidden></div>
+
+          <div class="form-actions">
+            <button type="submit">Add brick</button>
+            <button id="add-cancel" type="button" class="secondary">Cancel</button>
+          </div>
+        </form>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <p>
+      Saves go to <code>docs/bricks.json</code> only. Locked bricks stay where they are,
+      and entries you did not change are kept exactly as they were.
+    </p>
+  </footer>
+
+  <script type="module" src="editor.js"></script>
+</body>
+</html>

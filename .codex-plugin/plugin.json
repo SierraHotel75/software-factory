@@ -1,0 +1,39 @@
+{
+  "name": "software-factory",
+  "version": "0.1.0",
+  "description": "Guide a software project from idea to a monitored release: one upfront intake, steps sized to the project, third-party skills referenced as bricks, and a tracking file that lets any new session resume.",
+  "author": {
+    "name": "software-factory contributors"
+  },
+  "license": "MIT",
+  "keywords": [
+    "software",
+    "project",
+    "workflow",
+    "skill",
+    "lifecycle",
+    "planning",
+    "release"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "software-factory",
+    "shortDescription": "From idea to a monitored release",
+    "longDescription": "One skill covers the whole software cycle: idea, product and UX, architecture and data, plan, build, quality, release, operations. It runs a single upfront intake, sizes every step from a small tool to a public product, records proof and decisions in docs/software-factory.md, and resumes the project in a new chat or a scheduled run. Third-party skills are used as bricks by name and never copied.",
+    "developerName": "software-factory contributors",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "Guide this project from its idea to a release",
+      "Resume this project from docs/software-factory.md",
+      "Show the next step and what proves it"
+    ],
+    "composerIcon": "./assets/icon.svg",
+    "logo": "./assets/icon.svg",
+    "brandColor": "#16a34a",
+    "screenshots": []
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "software-factory",
+  "owner": {
+    "name": "software-factory contributors"
+  },
+  "metadata": {
+    "description": "Software-factory: one skill that guides a software project from idea to a monitored release and resumes it later."
+  },
+  "plugins": [
+    {
+      "name": "software-factory",
+      "source": "./",
+      "description": "Guide a software project from idea to a monitored release: one upfront intake, steps sized to the project, third-party skills referenced as bricks, and a tracking file that lets any new session resume.",
+      "category": "productivity"
+    }
+  ]
+}

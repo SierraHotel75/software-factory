@@ -1,0 +1,739 @@
+{
+  "version": 1,
+  "bricks": [
+    {
+      "id": "grilling-idea",
+      "skill": "grilling",
+      "phase": "idea",
+      "moment": "start",
+      "mandatory": true,
+      "when": "Always: base brick for shaping the idea.",
+      "source": {
+        "url": "https://github.com/mattpocock/skills",
+        "install": "npx skills@latest add mattpocock/skills"
+      }
+    },
+    {
+      "id": "investigate-idea",
+      "skill": "investigate",
+      "phase": "idea",
+      "moment": "during",
+      "mandatory": false,
+      "when": "The idea rests on facts that must be gathered from users or evidence.",
+      "source": {
+        "url": "https://github.com/ghaida/intent",
+        "install": "npx skills add ghaida/intent --all"
+      }
+    },
+    {
+      "id": "strategize-idea",
+      "skill": "strategize",
+      "phase": "idea",
+      "moment": "during",
+      "mandatory": false,
+      "when": "The opportunity, scope or competitive framing is still unclear.",
+      "source": {
+        "url": "https://github.com/ghaida/intent",
+        "install": "npx skills add ghaida/intent --all"
+      }
+    },
+    {
+      "id": "last30days-idea",
+      "skill": "last30days",
+      "phase": "idea",
+      "moment": "during",
+      "mandatory": false,
+      "when": "Recent public signals would change the decision.",
+      "source": {
+        "url": "https://github.com/mvanhorn/last30days-skill",
+        "install": "npx skills add mvanhorn/last30days-skill -g"
+      }
+    },
+    {
+      "id": "firecrawl-search-idea",
+      "skill": "firecrawl-search",
+      "phase": "idea",
+      "moment": "during",
+      "mandatory": false,
+      "when": "Public web sources are needed to test the idea.",
+      "source": {
+        "url": "https://github.com/firecrawl/cli",
+        "install": "npx -y firecrawl-cli@latest init -y"
+      }
+    },
+    {
+      "id": "sales-icp-idea",
+      "skill": "sales-icp",
+      "phase": "idea",
+      "moment": "during",
+      "mandatory": false,
+      "when": "The idea targets business customers and needs an ideal customer profile.",
+      "source": {
+        "url": "https://github.com/zubair-trabzada/ai-sales-team-claude",
+        "install": "curl -fsSL https://raw.githubusercontent.com/zubair-trabzada/ai-sales-team-claude/main/install.sh | bash"
+      }
+    },
+    {
+      "id": "sales-competitors-idea",
+      "skill": "sales-competitors",
+      "phase": "idea",
+      "moment": "during",
+      "mandatory": false,
+      "when": "Competitors must be mapped before committing to the idea.",
+      "source": {
+        "url": "https://github.com/zubair-trabzada/ai-sales-team-claude",
+        "install": "curl -fsSL https://raw.githubusercontent.com/zubair-trabzada/ai-sales-team-claude/main/install.sh | bash"
+      }
+    },
+    {
+      "id": "brainstorming-product-ux",
+      "skill": "brainstorming",
+      "phase": "product-ux",
+      "moment": "start",
+      "mandatory": true,
+      "when": "Always: base brick for exploring the product shape.",
+      "source": {
+        "url": "https://github.com/obra/superpowers",
+        "install": "/plugin install superpowers@claude-plugins-official"
+      }
+    },
+    {
+      "id": "domain-modeling-product-ux",
+      "skill": "domain-modeling",
+      "phase": "product-ux",
+      "moment": "during",
+      "mandatory": true,
+      "when": "Always: name the product concepts before designing screens.",
+      "source": {
+        "url": "https://github.com/mattpocock/skills",
+        "install": "npx skills@latest add mattpocock/skills"
+      }
+    },
+    {
+      "id": "intent-product-ux",
+      "skill": "intent",
+      "phase": "product-ux",
+      "moment": "start",
+      "mandatory": false,
+      "when": "The product direction and design strategy need framing.",
+      "source": {
+        "url": "https://github.com/ghaida/intent",
+        "install": "npx skills add ghaida/intent --all"
+      }
+    },
+    {
+      "id": "journey-product-ux",
+      "skill": "journey",
+      "phase": "product-ux",
+      "moment": "during",
+      "mandatory": false,
+      "when": "A multi-step user journey or workflow must be designed.",
+      "source": {
+        "url": "https://github.com/ghaida/intent",
+        "install": "npx skills add ghaida/intent --all"
+      }
+    },
+    {
+      "id": "wireframe-product-ux",
+      "skill": "wireframe",
+      "phase": "product-ux",
+      "moment": "during",
+      "mandatory": false,
+      "when": "Screen structure must be settled before visual design.",
+      "source": {
+        "url": "https://github.com/ghaida/intent",
+        "install": "npx skills add ghaida/intent --all"
+      }
+    },
+    {
+      "id": "organize-product-ux",
+      "skill": "organize",
+      "phase": "product-ux",
+      "moment": "during",
+      "mandatory": false,
+      "when": "Navigation, taxonomy or findability is the problem.",
+      "source": {
+        "url": "https://github.com/ghaida/intent",
+        "install": "npx skills add ghaida/intent --all"
+      }
+    },
+    {
+      "id": "articulate-product-ux",
+      "skill": "articulate",
+      "phase": "product-ux",
+      "moment": "during",
+      "mandatory": false,
+      "when": "The interface copy itself is the problem.",
+      "source": {
+        "url": "https://github.com/ghaida/intent",
+        "install": "npx skills add ghaida/intent --all"
+      }
+    },
+    {
+      "id": "include-product-ux",
+      "skill": "include",
+      "phase": "product-ux",
+      "moment": "gate",
+      "mandatory": false,
+      "when": "Accessibility must be designed in, not checked at the end.",
+      "source": {
+        "url": "https://github.com/ghaida/intent",
+        "install": "npx skills add ghaida/intent --all"
+      }
+    },
+    {
+      "id": "localize-product-ux",
+      "skill": "localize",
+      "phase": "product-ux",
+      "moment": "during",
+      "mandatory": false,
+      "when": "The product enters another language or culture.",
+      "source": {
+        "url": "https://github.com/ghaida/intent",
+        "install": "npx skills add ghaida/intent --all"
+      }
+    },
+    {
+      "id": "impeccable-product-ux",
+      "skill": "impeccable",
+      "phase": "product-ux",
+      "moment": "during",
+      "mandatory": false,
+      "when": "The interface needs a design pass, critique or polish.",
+      "source": {
+        "url": "https://github.com/pbakaus/impeccable",
+        "install": "npx impeccable install"
+      }
+    },
+    {
+      "id": "hallmark-product-ux",
+      "skill": "hallmark",
+      "phase": "product-ux",
+      "moment": "start",
+      "mandatory": false,
+      "when": "A new page or site must look designed, not generated.",
+      "source": {
+        "url": "https://github.com/Nutlope/hallmark",
+        "install": "npx skills add nutlope/hallmark -g"
+      }
+    },
+    {
+      "id": "prototype-product-ux",
+      "skill": "prototype",
+      "phase": "product-ux",
+      "moment": "during",
+      "mandatory": false,
+      "when": "A quick interactive prototype is needed to make a decision.",
+      "source": {
+        "url": "https://github.com/emilkowalski/skills",
+        "install": "npx skills@latest add emilkowalski/skills"
+      }
+    },
+    {
+      "id": "unslop-product-ux",
+      "skill": "unslop",
+      "phase": "product-ux",
+      "moment": "during",
+      "mandatory": false,
+      "when": "Generated UI needs to be de-slopped.",
+      "source": {
+        "url": "https://github.com/heydamir/unslop",
+        "install": "claude plugin install unslop --marketplace heydamir/unslop"
+      }
+    },
+    {
+      "id": "specify-product-ux",
+      "skill": "specify",
+      "phase": "product-ux",
+      "moment": "gate",
+      "mandatory": false,
+      "when": "The approved design must be packaged for builders.",
+      "source": {
+        "url": "https://github.com/ghaida/intent",
+        "install": "npx skills add ghaida/intent --all"
+      }
+    },
+    {
+      "id": "domain-modeling-architecture-data",
+      "skill": "domain-modeling",
+      "phase": "architecture-data",
+      "moment": "during",
+      "mandatory": true,
+      "when": "Always: sharpen the domain model before choosing structures.",
+      "source": {
+        "url": "https://github.com/mattpocock/skills",
+        "install": "npx skills@latest add mattpocock/skills"
+      }
+    },
+    {
+      "id": "grill-with-docs-architecture-data",
+      "skill": "grill-with-docs",
+      "phase": "architecture-data",
+      "moment": "gate",
+      "mandatory": false,
+      "when": "Architecture and data decisions must be stress-tested against the docs.",
+      "source": {
+        "url": "https://github.com/mattpocock/skills",
+        "install": "npx skills@latest add mattpocock/skills"
+      }
+    },
+    {
+      "id": "blueprint-architecture-data",
+      "skill": "blueprint",
+      "phase": "architecture-data",
+      "moment": "during",
+      "mandatory": false,
+      "when": "The service, process or dependency structure must be mapped.",
+      "source": {
+        "url": "https://github.com/ghaida/intent",
+        "install": "npx skills add ghaida/intent --all"
+      }
+    },
+    {
+      "id": "pick-ui-library-architecture-data",
+      "skill": "pick-ui-library",
+      "phase": "architecture-data",
+      "moment": "during",
+      "mandatory": false,
+      "when": "A UI library choice must be made and justified.",
+      "source": {
+        "url": "https://github.com/emilkowalski/skills",
+        "install": "npx skills@latest add emilkowalski/skills"
+      }
+    },
+    {
+      "id": "firecrawl-developer-index-architecture-data",
+      "skill": "firecrawl-developer-index",
+      "phase": "architecture-data",
+      "moment": "during",
+      "mandatory": false,
+      "when": "A library or API version must be checked before choosing it.",
+      "source": {
+        "url": "https://github.com/firecrawl/cli",
+        "install": "npx -y firecrawl-cli@latest init -y"
+      }
+    },
+    {
+      "id": "graphify-architecture-data",
+      "skill": "graphify",
+      "phase": "architecture-data",
+      "moment": "start",
+      "mandatory": false,
+      "when": "The project already exists and its structure must be understood.",
+      "source": {
+        "url": "https://github.com/Graphify-Labs/graphify",
+        "install": "uv tool install graphifyy && graphify install"
+      }
+    },
+    {
+      "id": "floorplan-architecture",
+      "skill": "floorplan",
+      "phase": "architecture-data",
+      "moment": "gate",
+      "mandatory": true,
+      "when": "After the architecture is agreed and before build starts: map the code or the spec.",
+      "source": {
+        "url": "https://github.com/haydenschmitty/floorplan",
+        "install": "claude plugin marketplace add haydenschmitty/floorplan && claude plugin install floorplan@floorplan"
+      },
+      "locked": true
+    },
+    {
+      "id": "writing-plans-plan",
+      "skill": "writing-plans",
+      "phase": "plan",
+      "moment": "start",
+      "mandatory": true,
+      "when": "Always: base brick for turning decisions into a plan.",
+      "source": {
+        "url": "https://github.com/obra/superpowers",
+        "install": "/plugin install superpowers@claude-plugins-official"
+      }
+    },
+    {
+      "id": "specify-plan",
+      "skill": "specify",
+      "phase": "plan",
+      "moment": "during",
+      "mandatory": false,
+      "when": "The design package must be turned into an executable plan.",
+      "source": {
+        "url": "https://github.com/ghaida/intent",
+        "install": "npx skills add ghaida/intent --all"
+      }
+    },
+    {
+      "id": "subagent-driven-development-build",
+      "skill": "subagent-driven-development",
+      "phase": "build",
+      "moment": "start",
+      "mandatory": true,
+      "when": "Always: base brick for splitting build work.",
+      "source": {
+        "url": "https://github.com/obra/superpowers",
+        "install": "/plugin install superpowers@claude-plugins-official"
+      }
+    },
+    {
+      "id": "test-driven-development-build",
+      "skill": "test-driven-development",
+      "phase": "build",
+      "moment": "during",
+      "mandatory": true,
+      "when": "Always: base brick for writing code.",
+      "source": {
+        "url": "https://github.com/obra/superpowers",
+        "install": "/plugin install superpowers@claude-plugins-official"
+      }
+    },
+    {
+      "id": "systematic-debugging-build",
+      "skill": "systematic-debugging",
+      "phase": "build",
+      "moment": "during",
+      "mandatory": true,
+      "when": "Always: base brick when something fails.",
+      "source": {
+        "url": "https://github.com/obra/superpowers",
+        "install": "/plugin install superpowers@claude-plugins-official"
+      }
+    },
+    {
+      "id": "using-git-worktrees-build",
+      "skill": "using-git-worktrees",
+      "phase": "build",
+      "moment": "start",
+      "mandatory": false,
+      "when": "Work must happen in isolated worktrees.",
+      "source": {
+        "url": "https://github.com/obra/superpowers",
+        "install": "/plugin install superpowers@claude-plugins-official"
+      }
+    },
+    {
+      "id": "dispatching-parallel-agents-build",
+      "skill": "dispatching-parallel-agents",
+      "phase": "build",
+      "moment": "during",
+      "mandatory": false,
+      "when": "Independent work can run in parallel.",
+      "source": {
+        "url": "https://github.com/obra/superpowers",
+        "install": "/plugin install superpowers@claude-plugins-official"
+      }
+    },
+    {
+      "id": "executing-plans-build",
+      "skill": "executing-plans",
+      "phase": "build",
+      "moment": "during",
+      "mandatory": false,
+      "when": "An existing plan is being executed step by step.",
+      "source": {
+        "url": "https://github.com/obra/superpowers",
+        "install": "/plugin install superpowers@claude-plugins-official"
+      }
+    },
+    {
+      "id": "ponytail-build",
+      "skill": "ponytail",
+      "phase": "build",
+      "moment": "during",
+      "mandatory": false,
+      "when": "The change risks unnecessary code, dependencies or complexity.",
+      "source": {
+        "url": "https://github.com/DietrichGebert/ponytail",
+        "install": "/plugin marketplace add DietrichGebert/ponytail && /plugin install ponytail@ponytail"
+      }
+    },
+    {
+      "id": "mobile-native-build",
+      "skill": "mobile-native",
+      "phase": "build",
+      "moment": "during",
+      "mandatory": false,
+      "when": "The target is a web app used on a phone.",
+      "source": {
+        "url": "https://github.com/emilkowalski/skills",
+        "install": "npx skills@latest add emilkowalski/skills"
+      }
+    },
+    {
+      "id": "animate-build",
+      "skill": "animate",
+      "phase": "build",
+      "moment": "during",
+      "mandatory": false,
+      "when": "The interface needs motion.",
+      "source": {
+        "url": "https://github.com/emilkowalski/skills",
+        "install": "npx skills@latest add emilkowalski/skills"
+      }
+    },
+    {
+      "id": "write-swift-build",
+      "skill": "write-swift",
+      "phase": "build",
+      "moment": "during",
+      "mandatory": false,
+      "when": "The project is written in Swift.",
+      "source": {
+        "url": "https://github.com/emilkowalski/skills",
+        "install": "npx skills@latest add emilkowalski/skills"
+      }
+    },
+    {
+      "id": "floorplan-build",
+      "skill": "floorplan",
+      "phase": "build",
+      "moment": "gate",
+      "mandatory": true,
+      "when": "Before every build gate: refresh the map.",
+      "source": {
+        "url": "https://github.com/haydenschmitty/floorplan",
+        "install": "claude plugin marketplace add haydenschmitty/floorplan && claude plugin install floorplan@floorplan"
+      },
+      "locked": true
+    },
+    {
+      "id": "verification-before-completion-quality",
+      "skill": "verification-before-completion",
+      "phase": "quality",
+      "moment": "gate",
+      "mandatory": true,
+      "when": "Always: base brick before declaring work done.",
+      "source": {
+        "url": "https://github.com/obra/superpowers",
+        "install": "/plugin install superpowers@claude-plugins-official"
+      }
+    },
+    {
+      "id": "requesting-code-review-quality",
+      "skill": "requesting-code-review",
+      "phase": "quality",
+      "moment": "gate",
+      "mandatory": true,
+      "when": "Always: base brick before the quality gate.",
+      "source": {
+        "url": "https://github.com/obra/superpowers",
+        "install": "/plugin install superpowers@claude-plugins-official"
+      }
+    },
+    {
+      "id": "security-review-quality",
+      "skill": "security-review",
+      "phase": "quality",
+      "moment": "gate",
+      "mandatory": true,
+      "when": "Always: base brick for the security pass.",
+      "source": {
+        "builtin": "Claude Code"
+      }
+    },
+    {
+      "id": "receiving-code-review-quality",
+      "skill": "receiving-code-review",
+      "phase": "quality",
+      "moment": "during",
+      "mandatory": false,
+      "when": "Review findings must be handled without thrash.",
+      "source": {
+        "url": "https://github.com/obra/superpowers",
+        "install": "/plugin install superpowers@claude-plugins-official"
+      }
+    },
+    {
+      "id": "ponytail-review-quality",
+      "skill": "ponytail-review",
+      "phase": "quality",
+      "moment": "gate",
+      "mandatory": false,
+      "when": "A review should flag over-engineering.",
+      "source": {
+        "url": "https://github.com/DietrichGebert/ponytail",
+        "install": "/plugin marketplace add DietrichGebert/ponytail && /plugin install ponytail@ponytail"
+      }
+    },
+    {
+      "id": "ponytail-audit-quality",
+      "skill": "ponytail-audit",
+      "phase": "quality",
+      "moment": "gate",
+      "mandatory": false,
+      "when": "The codebase needs an over-engineering audit.",
+      "source": {
+        "url": "https://github.com/DietrichGebert/ponytail",
+        "install": "/plugin marketplace add DietrichGebert/ponytail && /plugin install ponytail@ponytail"
+      }
+    },
+    {
+      "id": "evaluate-quality",
+      "skill": "evaluate",
+      "phase": "quality",
+      "moment": "gate",
+      "mandatory": false,
+      "when": "The experience needs a heuristic UX evaluation.",
+      "source": {
+        "url": "https://github.com/ghaida/intent",
+        "install": "npx skills add ghaida/intent --all"
+      }
+    },
+    {
+      "id": "break-ui-quality",
+      "skill": "break-ui",
+      "phase": "quality",
+      "moment": "gate",
+      "mandatory": false,
+      "when": "Worst-case data must be tried against the UI.",
+      "source": {
+        "url": "https://github.com/emilkowalski/skills",
+        "install": "npx skills@latest add emilkowalski/skills"
+      }
+    },
+    {
+      "id": "fortify-quality",
+      "skill": "fortify",
+      "phase": "quality",
+      "moment": "gate",
+      "mandatory": false,
+      "when": "Edge cases, empty states and failures must be designed.",
+      "source": {
+        "url": "https://github.com/ghaida/intent",
+        "install": "npx skills add ghaida/intent --all"
+      }
+    },
+    {
+      "id": "review-animations-quality",
+      "skill": "review-animations",
+      "phase": "quality",
+      "moment": "gate",
+      "mandatory": false,
+      "when": "Existing motion must be critiqued.",
+      "source": {
+        "url": "https://github.com/emilkowalski/skills",
+        "install": "npx skills@latest add emilkowalski/skills"
+      }
+    },
+    {
+      "id": "animation-performance-quality",
+      "skill": "animation-performance",
+      "phase": "quality",
+      "moment": "gate",
+      "mandatory": false,
+      "when": "Motion drops frames or must stay off the main thread.",
+      "source": {
+        "url": "https://github.com/emilkowalski/skills",
+        "install": "npx skills@latest add emilkowalski/skills"
+      }
+    },
+    {
+      "id": "agent-browser-quality",
+      "skill": "agent-browser",
+      "phase": "quality",
+      "moment": "during",
+      "mandatory": false,
+      "when": "A web app needs real browser tests, installed only with agreement.",
+      "source": {
+        "url": "https://github.com/vercel-labs/agent-browser",
+        "install": "npm install -g agent-browser && agent-browser install"
+      }
+    },
+    {
+      "id": "finishing-a-development-branch-release",
+      "skill": "finishing-a-development-branch",
+      "phase": "release",
+      "moment": "start",
+      "mandatory": true,
+      "when": "Always: base brick for leaving the development branch.",
+      "source": {
+        "url": "https://github.com/obra/superpowers",
+        "install": "/plugin install superpowers@claude-plugins-official"
+      }
+    },
+    {
+      "id": "floorplan-release",
+      "skill": "floorplan",
+      "phase": "release",
+      "moment": "start",
+      "mandatory": true,
+      "when": "Before release: map the shipped system.",
+      "source": {
+        "url": "https://github.com/haydenschmitty/floorplan",
+        "install": "claude plugin marketplace add haydenschmitty/floorplan && claude plugin install floorplan@floorplan"
+      },
+      "locked": true
+    },
+    {
+      "id": "measure-operations",
+      "skill": "measure",
+      "phase": "operations",
+      "moment": "start",
+      "mandatory": false,
+      "when": "Success metrics must be defined.",
+      "source": {
+        "url": "https://github.com/ghaida/intent",
+        "install": "npx skills add ghaida/intent --all"
+      }
+    },
+    {
+      "id": "langfuse-operations",
+      "skill": "langfuse",
+      "phase": "operations",
+      "moment": "during",
+      "mandatory": false,
+      "when": "The app uses AI and needs tracing or evaluation.",
+      "source": {
+        "url": "https://github.com/langfuse/skills",
+        "install": "npx skills add langfuse/skills --skill \"langfuse\""
+      }
+    },
+    {
+      "id": "firecrawl-monitor-operations",
+      "skill": "firecrawl-monitor",
+      "phase": "operations",
+      "moment": "during",
+      "mandatory": false,
+      "when": "Web sources must be watched for change.",
+      "source": {
+        "url": "https://github.com/firecrawl/cli",
+        "install": "npx -y firecrawl-cli@latest init -y"
+      }
+    },
+    {
+      "id": "orchestration-execution",
+      "skill": "orchestration",
+      "phase": "execution",
+      "moment": "start",
+      "mandatory": false,
+      "when": "The host provides Orca orchestration.",
+      "source": {
+        "url": "https://orca.dev",
+        "install": "Install the Orca app (https://orca.dev/download); the skill ships with it."
+      }
+    },
+    {
+      "id": "orca-cli-execution",
+      "skill": "orca-cli",
+      "phase": "execution",
+      "moment": "during",
+      "mandatory": false,
+      "when": "Work runs through Orca worktrees or terminals.",
+      "source": {
+        "url": "https://orca.dev",
+        "install": "Install the Orca app (https://orca.dev/download); the skill ships with it."
+      }
+    },
+    {
+      "id": "orcacompass-execution",
+      "skill": "orcacompass",
+      "phase": "execution",
+      "moment": "during",
+      "mandatory": false,
+      "when": "Orca workers need model routing by task difficulty.",
+      "source": {
+        "url": "https://www.npmjs.com/package/orcacompass",
+        "install": "npm install -g orcacompass"
+      }
+    }
+  ]
+}
