@@ -260,7 +260,8 @@ test('no personal data', async () => {
 
   const findings = [];
   for (const file of files) {
-    const text = await readFile(file, 'utf8');
+    // The public repository address names its owner on purpose; anywhere else it is still private.
+    const text = (await readFile(file, 'utf8')).replaceAll('SierraHotel75/software-factory', '<repository>');
     const relative = path.relative(repo, file).split(path.sep).join('/');
     if (/[A-Za-z]:[\\/]Users[\\/]/.test(text)) {
       findings.push(`${relative}: absolute user path`);
