@@ -56,6 +56,14 @@ test('shipped defaults are valid', async () => {
   assert.deepEqual(validateDefaults(defaults), []);
 });
 
+test('no brick install string pipes into a shell', async () => {
+  const defaults = await readDefaults();
+  const offenders = defaults.bricks
+    .filter((brick) => typeof brick.source?.install === 'string' && /\|\s*(?:ba|z|da)?sh\b/.test(brick.source.install))
+    .map((brick) => brick.id);
+  assert.deepEqual(offenders, []);
+});
+
 test('floorplan is mandatory and locked at architecture, build gate and release', async () => {
   const defaults = await readDefaults();
   const expected = {

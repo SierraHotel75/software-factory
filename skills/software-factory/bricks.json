@@ -70,7 +70,7 @@
       "when": "The idea targets business customers and needs an ideal customer profile.",
       "source": {
         "url": "https://github.com/zubair-trabzada/ai-sales-team-claude",
-        "install": "curl -fsSL https://raw.githubusercontent.com/zubair-trabzada/ai-sales-team-claude/main/install.sh | bash"
+        "install": "See the install instructions at https://github.com/zubair-trabzada/ai-sales-team-claude"
       }
     },
     {
@@ -82,7 +82,7 @@
       "when": "Competitors must be mapped before committing to the idea.",
       "source": {
         "url": "https://github.com/zubair-trabzada/ai-sales-team-claude",
-        "install": "curl -fsSL https://raw.githubusercontent.com/zubair-trabzada/ai-sales-team-claude/main/install.sh | bash"
+        "install": "See the install instructions at https://github.com/zubair-trabzada/ai-sales-team-claude"
       }
     },
     {
@@ -528,6 +528,54 @@
       "when": "Always: base brick for the security pass.",
       "source": {
         "builtin": "Claude Code"
+      }
+    },
+    {
+      "id": "bug-bounty-quality",
+      "skill": "bug-bounty",
+      "phase": "quality",
+      "moment": "gate",
+      "mandatory": false,
+      "when": "Size L or payments; size M before a public opening. Guided pentest with source-code review, on owned targets only.",
+      "source": {
+        "url": "https://github.com/elementalsouls/Claude-BugHunter",
+        "install": "/plugin marketplace add elementalsouls/Claude-BugHunter && /plugin install claude-bughunter@elementalsouls"
+      }
+    },
+    {
+      "id": "triage-validation-quality",
+      "skill": "triage-validation",
+      "phase": "quality",
+      "moment": "gate",
+      "mandatory": false,
+      "when": "After any pentest, to discard false findings before the report.",
+      "source": {
+        "url": "https://github.com/elementalsouls/Claude-BugHunter",
+        "install": "/plugin marketplace add elementalsouls/Claude-BugHunter && /plugin install claude-bughunter@elementalsouls"
+      }
+    },
+    {
+      "id": "security-audit-quality",
+      "skill": "security-audit",
+      "phase": "quality",
+      "moment": "gate",
+      "mandatory": false,
+      "when": "Size M or L, payments, or other people's personal data. Spawns many sub-agents and needs a sandbox without network to confirm findings by execution.",
+      "source": {
+        "url": "https://github.com/cloudflare/security-audit-skill",
+        "install": "npx skills add https://github.com/cloudflare/security-audit-skill --skill security-audit"
+      }
+    },
+    {
+      "id": "supply-chain-risk-auditor-quality",
+      "skill": "supply-chain-risk-auditor",
+      "phase": "quality",
+      "moment": "gate",
+      "mandatory": false,
+      "when": "Size M or L with npm, PyPI or Go dependencies. Needs uv and queries public registries.",
+      "source": {
+        "url": "https://github.com/trailofbits/skills",
+        "install": "/plugin marketplace add trailofbits/skills && /plugin install supply-chain-risk-auditor@trailofbits"
       }
     },
     {

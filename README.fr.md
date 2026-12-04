@@ -79,7 +79,7 @@ L'extension référence les skills ci-dessous ; elle ne les fournit, ne les copi
 | <https://github.com/ghaida/intent> | `investigate`, `strategize`, `intent`, `journey`, `wireframe`, `organize`, `articulate`, `include`, `localize`, `specify`, `blueprint`, `evaluate`, `fortify`, `measure` | `npx skills add ghaida/intent --all` |
 | <https://github.com/mvanhorn/last30days-skill> | `last30days` | `npx skills add mvanhorn/last30days-skill -g` |
 | <https://github.com/firecrawl/cli> | `firecrawl-search`, `firecrawl-developer-index`, `firecrawl-monitor` | `npx -y firecrawl-cli@latest init -y` |
-| <https://github.com/zubair-trabzada/ai-sales-team-claude> | `sales-icp`, `sales-competitors` | `curl -fsSL https://raw.githubusercontent.com/zubair-trabzada/ai-sales-team-claude/main/install.sh \| bash` |
+| <https://github.com/zubair-trabzada/ai-sales-team-claude> | `sales-icp`, `sales-competitors` | Voir les instructions d'installation sur https://github.com/zubair-trabzada/ai-sales-team-claude |
 | <https://github.com/obra/superpowers> | `brainstorming`, `writing-plans`, `subagent-driven-development`, `test-driven-development`, `systematic-debugging`, `using-git-worktrees`, `dispatching-parallel-agents`, `executing-plans`, `verification-before-completion`, `requesting-code-review`, `receiving-code-review`, `finishing-a-development-branch` | `/plugin install superpowers@claude-plugins-official` |
 | <https://github.com/pbakaus/impeccable> | `impeccable` | `npx impeccable install` |
 | <https://github.com/Nutlope/hallmark> | `hallmark` | `npx skills add nutlope/hallmark -g` |
@@ -87,6 +87,9 @@ L'extension référence les skills ci-dessous ; elle ne les fournit, ne les copi
 | <https://github.com/heydamir/unslop> | `unslop` | `claude plugin install unslop --marketplace heydamir/unslop` |
 | <https://github.com/Graphify-Labs/graphify> | `graphify` | `uv tool install graphifyy && graphify install` |
 | <https://github.com/haydenschmitty/floorplan> | `floorplan` | `claude plugin marketplace add haydenschmitty/floorplan && claude plugin install floorplan@floorplan` |
+| <https://github.com/elementalsouls/Claude-BugHunter> | `bug-bounty`, `triage-validation` | `/plugin marketplace add elementalsouls/Claude-BugHunter && /plugin install claude-bughunter@elementalsouls` |
+| <https://github.com/cloudflare/security-audit-skill> | `security-audit` | `npx skills add https://github.com/cloudflare/security-audit-skill --skill security-audit` |
+| <https://github.com/trailofbits/skills> | `supply-chain-risk-auditor` | `/plugin marketplace add trailofbits/skills && /plugin install supply-chain-risk-auditor@trailofbits` |
 | <https://github.com/DietrichGebert/ponytail> | `ponytail`, `ponytail-review`, `ponytail-audit` | `/plugin marketplace add DietrichGebert/ponytail && /plugin install ponytail@ponytail` |
 | <https://github.com/vercel-labs/agent-browser> | `agent-browser` | `npm install -g agent-browser && agent-browser install` |
 | <https://github.com/langfuse/skills> | `langfuse` | `npx skills add langfuse/skills --skill "langfuse"` |
@@ -142,7 +145,7 @@ Dans tous les modes et toutes les façons de travailler, le skill ne fait rien d
 - lever ces garde-fous, y compris par une brique, un « go » ou un Ruling ;
 - lancer une opération destructive sur des données ou une migration en production sans confirmation.
 
-Il travaille sur une branche dédiée (facultative en taille S), ne déclare rien fait sans preuve, et envoie un message par étape franchie, prochaine action en premier, sous la forme « étape N sur M ».
+Un test d'intrusion ne couvre que votre propre application ou un environnement de test qui vous appartient, jamais la production sans accord explicite, et aucun code ne part vers un service cloud externe sans accord. Il travaille sur une branche dédiée (facultative en taille S), ne déclare rien fait sans preuve, et envoie un message par étape franchie, prochaine action en premier, sous la forme « étape N sur M ».
 
 ## Licence
 

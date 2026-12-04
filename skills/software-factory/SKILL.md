@@ -118,6 +118,7 @@ After release, a health check of the live version comes before closing.
 
 - No push, publication, merge into the main branch, payment, send or destructive operation without explicit agreement.
 - Confirm before any destructive operation on data or a production migration.
+- A pentest touches only the user's own application or a test environment they own, never production without explicit agreement, and no code goes to an external cloud service without agreement.
 - Create the dedicated branch right after `git init`, before the first build commit (optional for S).
 - Nothing is declared done without proof.
 - One message per completed step, or per phase in S: next action first, "step N of M".

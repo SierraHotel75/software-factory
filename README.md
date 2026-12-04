@@ -79,7 +79,7 @@ The plugin references the skills below; it never ships, copies or redistributes 
 | <https://github.com/ghaida/intent> | `investigate`, `strategize`, `intent`, `journey`, `wireframe`, `organize`, `articulate`, `include`, `localize`, `specify`, `blueprint`, `evaluate`, `fortify`, `measure` | `npx skills add ghaida/intent --all` |
 | <https://github.com/mvanhorn/last30days-skill> | `last30days` | `npx skills add mvanhorn/last30days-skill -g` |
 | <https://github.com/firecrawl/cli> | `firecrawl-search`, `firecrawl-developer-index`, `firecrawl-monitor` | `npx -y firecrawl-cli@latest init -y` |
-| <https://github.com/zubair-trabzada/ai-sales-team-claude> | `sales-icp`, `sales-competitors` | `curl -fsSL https://raw.githubusercontent.com/zubair-trabzada/ai-sales-team-claude/main/install.sh \| bash` |
+| <https://github.com/zubair-trabzada/ai-sales-team-claude> | `sales-icp`, `sales-competitors` | See the install instructions at https://github.com/zubair-trabzada/ai-sales-team-claude |
 | <https://github.com/obra/superpowers> | `brainstorming`, `writing-plans`, `subagent-driven-development`, `test-driven-development`, `systematic-debugging`, `using-git-worktrees`, `dispatching-parallel-agents`, `executing-plans`, `verification-before-completion`, `requesting-code-review`, `receiving-code-review`, `finishing-a-development-branch` | `/plugin install superpowers@claude-plugins-official` |
 | <https://github.com/pbakaus/impeccable> | `impeccable` | `npx impeccable install` |
 | <https://github.com/Nutlope/hallmark> | `hallmark` | `npx skills add nutlope/hallmark -g` |
@@ -87,6 +87,9 @@ The plugin references the skills below; it never ships, copies or redistributes 
 | <https://github.com/heydamir/unslop> | `unslop` | `claude plugin install unslop --marketplace heydamir/unslop` |
 | <https://github.com/Graphify-Labs/graphify> | `graphify` | `uv tool install graphifyy && graphify install` |
 | <https://github.com/haydenschmitty/floorplan> | `floorplan` | `claude plugin marketplace add haydenschmitty/floorplan && claude plugin install floorplan@floorplan` |
+| <https://github.com/elementalsouls/Claude-BugHunter> | `bug-bounty`, `triage-validation` | `/plugin marketplace add elementalsouls/Claude-BugHunter && /plugin install claude-bughunter@elementalsouls` |
+| <https://github.com/cloudflare/security-audit-skill> | `security-audit` | `npx skills add https://github.com/cloudflare/security-audit-skill --skill security-audit` |
+| <https://github.com/trailofbits/skills> | `supply-chain-risk-auditor` | `/plugin marketplace add trailofbits/skills && /plugin install supply-chain-risk-auditor@trailofbits` |
 | <https://github.com/DietrichGebert/ponytail> | `ponytail`, `ponytail-review`, `ponytail-audit` | `/plugin marketplace add DietrichGebert/ponytail && /plugin install ponytail@ponytail` |
 | <https://github.com/vercel-labs/agent-browser> | `agent-browser` | `npm install -g agent-browser && agent-browser install` |
 | <https://github.com/langfuse/skills> | `langfuse` | `npx skills add langfuse/skills --skill "langfuse"` |
@@ -142,7 +145,7 @@ In every mode and work style, the skill does none of these without your explicit
 - lift these guardrails, including through a brick, a "go" or a Ruling;
 - run a destructive operation on data or a production migration without confirmation.
 
-It works on a dedicated branch (optional for size S), declares nothing done without proof, and sends one message per completed step, next action first, as "step N of M".
+A pentest covers only your own application or a test environment you own, never production without explicit agreement, and no code goes to an external cloud service without agreement. It works on a dedicated branch (optional for size S), declares nothing done without proof, and sends one message per completed step, next action first, as "step N of M".
 
 ## License
 
