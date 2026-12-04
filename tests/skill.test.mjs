@@ -506,3 +506,57 @@ test('a decision between gates is pending validation', async () => {
   const text = await readFile(templatePath, 'utf8');
   assert.ok(text.includes('pending validation'));
 });
+
+test('the first message offers the brick editor on a new run', async () => {
+  const skill = await readFile(skillPath, 'utf8');
+  const intake = await readFile(intakePath, 'utf8');
+
+  for (const needle of [
+    'first message',
+    '`docs/software-factory.md`',
+    'every mode (A, B, C) and at every size',
+    'never after the go',
+    'nothing starts without a yes',
+    'never delays or replaces the other first questions',
+    'node <skillDir>/scripts/editor.mjs <projectDir>',
+    'in the background',
+    'part after `#`',
+    'Never write that URL or token into a file',
+    'stop the server when the user is done',
+    'resolve the bricks again',
+    'Without Node, say so and point to editing the files by hand',
+    'Never repeat it on a resume, in a later message, or on an unattended/cron run',
+  ]) {
+    assert.ok(skill.includes(needle), `SKILL.md must contain "${needle}"`);
+  }
+
+  assert.ok(intake.includes('brick editor'), 'the intake sheet must carry the brick editor offer');
+  assert.ok(intake.includes('never after the go'), 'the intake must ask it before the go');
+});
+
+test('a closing run offers to open the map', async () => {
+  const skill = await readFile(skillPath, 'utf8');
+  for (const needle of [
+    '### Closing: offer the map',
+    'the post-release health check',
+    'every mode (A, B, C) and at every size',
+    'calling `floorplan` by name',
+    'never copy, modify or rename it',
+    'only an offer',
+    'nothing is opened without a yes',
+    'the way the `floorplan` skill produces it',
+    'give its local path',
+    'Never publish the map or sign up by e-mail without agreement',
+    'On an unattended or cron run, open nothing',
+    'declined, not installed or failed',
+    'recorded as skipped with the reason',
+    'never claim a map exists without having checked the file',
+  ]) {
+    assert.ok(skill.includes(needle), `SKILL.md must contain "${needle}"`);
+  }
+
+  const operations = await sheetText('08-operations.md');
+  for (const needle of ['## Closing', '`floorplan` by name', 'declined, not installed or failed', 'open nothing', 'local path']) {
+    assert.ok(operations.includes(needle), `08-operations.md must contain "${needle}"`);
+  }
+});

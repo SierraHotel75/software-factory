@@ -98,7 +98,7 @@ L'extension référence les skills ci-dessous ; elle ne les fournit, ne les copi
 
 ### floorplan
 
-`floorplan` est la seule brique obligatoire, et elle est verrouillée : elle dessine une carte interactive du code, ou du spec avant que le code existe. Elle demande Node 18+ et Claude Code ou Codex. Le skill propose de l'installer ; vous pouvez refuser, et l'étape est alors notée écartée avec la raison. Elle ne publie jamais de carte et n'inscrit jamais par e-mail sans votre accord.
+`floorplan` est la seule brique obligatoire, et elle est verrouillée : elle dessine une carte interactive du code, ou du spec avant que le code existe. Elle demande Node 18+ et Claude Code ou Codex. Le skill propose de l'installer ; vous pouvez refuser, et l'étape est alors notée écartée avec la raison. Elle ne publie jamais de carte et n'inscrit jamais par e-mail sans votre accord. Quand un projet se termine, le skill met la carte à jour et propose de l'ouvrir ; rien ne s'ouvre, ne se publie ni ne s'inscrit par e-mail sans votre accord, et une exécution non surveillée donne seulement le chemin local de la carte.
 
 ## Vos propres briques
 
@@ -140,7 +140,7 @@ Le skill lit les valeurs par défaut, puis le fichier personnel, puis le fichier
 
 ## Éditeur visuel des briques
 
-Pour voir les mêmes fichiers dans un navigateur, lancez `node skills/software-factory/scripts/editor.mjs <projet>` et ouvrez l'URL affichée ; le jeton après `#` est obligatoire. La page montre les phases dans l'ordre du cycle, permet de glisser les briques ou d'utiliser un menu « move to » au clavier, et propose Save, Disable et Remove. Un sélecteur de portée choisit « This project » (`docs/bricks.json`) ou « All my projects » (`~/.software-factory/bricks.json`). Elle n'écoute que sur `127.0.0.1` et n'écrit que le fichier choisi lorsque vous pressez Save.
+Pour voir les mêmes fichiers dans un navigateur, lancez `node skills/software-factory/scripts/editor.mjs <projet>` et ouvrez l'URL affichée ; le jeton après `#` est obligatoire. La page montre les phases dans l'ordre du cycle, permet de glisser les briques ou d'utiliser un menu « move to » au clavier, et propose Save, Disable et Remove. Un sélecteur de portée choisit « This project » (`docs/bricks.json`) ou « All my projects » (`~/.software-factory/bricks.json`). Elle n'écoute que sur `127.0.0.1` et n'écrit que le fichier choisi lorsque vous pressez Save. Sur un nouveau projet, le skill propose d'ouvrir cette page dans son tout premier message, et seulement après un oui ; l'offre n'est pas répétée lors d'une reprise ni d'une exécution non surveillée.
 
 ## Prérequis
 

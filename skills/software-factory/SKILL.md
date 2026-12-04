@@ -25,6 +25,10 @@ Work style is set once, separately from the mode, and changed only on request: `
 
 Re-evaluate the size at every gate and whenever the scope changes.
 
+### First message: the brick editor
+
+On a new run, when `docs/software-factory.md` does not exist yet, the first message offers the local brick editor in one or two lines: see, move, add and disable bricks, for this project or all projects. It comes in every mode (A, B, C) and at every size, with the upfront questions; in C it is asked up front with them, never after the go. It is only an offer: nothing starts without a yes, and it never delays or replaces the other first questions. On a yes, run `node <skillDir>/scripts/editor.mjs <projectDir>` in the background so it keeps serving, open the full printed URL including the part after `#` in an available browser or preview tool, and stop the server when the user is done; after the user saves, resolve the bricks again. Never write that URL or token into a file. Without Node, say so and point to editing the files by hand. Never repeat it on a resume, in a later message, or on an unattended/cron run.
+
 ## Modes
 
 | Mode | Stops for the user |
@@ -101,6 +105,10 @@ One turn:
 6. Record the status, the proof, the next action and any decision. One message per completed step (in S, one per phase), next action first, "step N of M"; M counts the steps not skipped for this project. A blocked turn sends one message per new blocker in the same form; a phase that closes no step sends none unless blocked, and a `[?]` step is reported at its gate. On a resume, send one status message.
 
 Stop after operations are set up; resume from the relevant phase when the user returns with feedback or an incident.
+
+### Closing: offer the map
+
+When a run ends — the closing message, after the post-release health check — every project, in every mode (A, B, C) and at every size, first brings the map up to date with the final state by calling `floorplan` by name; never copy, modify or rename it. The final message carries a one- or two-line offer to open the map: it is only an offer, nothing is opened without a yes. On a yes, open the map in an available browser or preview tool the way the `floorplan` skill produces it, and give its local path; never invent its file names or commands. Never publish the map or sign up by e-mail without agreement. On an unattended or cron run, open nothing and give the map's local path in the final report. If `floorplan` was declined, not installed or failed, make no offer: say in one line why there is no map, keep the step recorded as skipped with the reason, and never claim a map exists without having checked the file.
 
 ## Loop mechanisms
 

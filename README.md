@@ -98,7 +98,7 @@ The plugin references the skills below; it never ships, copies or redistributes 
 
 ### floorplan
 
-`floorplan` is the one mandatory brick, and it is locked: it draws an interactive map of the code, or of the spec before the code exists. It needs Node 18+ and Claude Code or Codex. The skill offers to install it; you may refuse, and the step is then recorded as skipped with the reason. It never publishes a map or signs up by email without your consent.
+`floorplan` is the one mandatory brick, and it is locked: it draws an interactive map of the code, or of the spec before the code exists. It needs Node 18+ and Claude Code or Codex. The skill offers to install it; you may refuse, and the step is then recorded as skipped with the reason. It never publishes a map or signs up by email without your consent. When a project run ends, the skill refreshes the map and offers to open it; nothing opens, is published or signed up by email without your consent, and an unattended run only gives the map's local path.
 
 ## Your own bricks
 
@@ -140,7 +140,7 @@ The skill reads the shipped defaults, then the personal file, then the project f
 
 ## Visual brick editor
 
-For a browser view of the same files, run `node skills/software-factory/scripts/editor.mjs <projectDir>` and open the printed URL; the token after `#` is required. The page shows the phases in cycle order, lets you drag bricks or use a keyboard "move to" menu, and offers Save, Disable and Remove. A scope switch chooses "This project" (`docs/bricks.json`) or "All my projects" (`~/.software-factory/bricks.json`). It serves only on `127.0.0.1` and writes only the chosen file when you press Save.
+For a browser view of the same files, run `node skills/software-factory/scripts/editor.mjs <projectDir>` and open the printed URL; the token after `#` is required. The page shows the phases in cycle order, lets you drag bricks or use a keyboard "move to" menu, and offers Save, Disable and Remove. A scope switch chooses "This project" (`docs/bricks.json`) or "All my projects" (`~/.software-factory/bricks.json`). It serves only on `127.0.0.1` and writes only the chosen file when you press Save. On a new project the skill offers to open this page in its very first message, and only on a yes; the offer is not repeated on a resume or an unattended run.
 
 ## Requirements
 

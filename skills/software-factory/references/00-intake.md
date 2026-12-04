@@ -5,6 +5,10 @@
 At the start, once, before any work. Find the state as `SKILL.md` says: resume a tracking file, read an existing
 project, or ask for the idea; then run this intake in one sitting. On a cron resume skip it and follow "Cron resume".
 
+## First message
+
+On a new run (no `docs/software-factory.md`), the first message carries the brick editor offer from `SKILL.md` in one or two lines, in every mode and size, with the questions below; in C it is asked up front with them, never after the go. It is only an offer, never a question that delays the interview, and it is not repeated on a resume or a cron run.
+
 ## Interview
 
 Every question carries a recommended answer, so accepting it is enough — except an install, which always needs its own yes. If an answer changes the size or scope, stop and re-evaluate.

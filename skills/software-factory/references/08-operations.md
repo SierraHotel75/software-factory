@@ -38,3 +38,7 @@ With no brick installed, cover:
 - **C:** decide and record `Ruling Rn : decision — why — cost if wrong`.
 
 After operations are set up and the health check is recorded, stop. Resume from the sheet of the affected phase when the user returns with feedback or an incident. A gate never lifts the guardrails of `SKILL.md`.
+
+## Closing
+
+After the health check is recorded, the run ends: update the map with the final state by calling `floorplan` by name (never copy, modify or rename it), then offer to open it in the final message, in every mode (A, B, C) and at every size. The offer is one or two lines and opens nothing without a yes; on a yes, open the map in an available browser or preview tool the way the `floorplan` skill produces it, give its local path, and never invent its file names or commands. Never publish the map or sign up by e-mail without agreement. On an unattended or cron run, open nothing and give that local path in the final report. If `floorplan` was declined, not installed or failed, make no offer: one line says why there is no map, the step stays `[-] skipped — reason:`, and no map is claimed without checking the file it produced.
