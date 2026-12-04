@@ -9,7 +9,7 @@ After the architecture and data decisions, before any build work.
 
 ## Bricks
 
-Resolve the phase bricks first: `node <skillDir>/scripts/bricks.mjs <projectDir> plan`. Read `bricks` and `errors`; if the command reports errors, show them, use the defaults it prints and never rewrite `docs/bricks.json`.
+Resolve the phase bricks first: `node <skillDir>/scripts/bricks.mjs <projectDir> plan`. Read `bricks` and `errors`; if the command reports errors, show them, use the bricks it prints and never rewrite `docs/bricks.json`.
 
 - `writing-plans` (mandatory, at start): turn the decisions into an ordered plan. Expect a plan a builder can follow without re-deciding the architecture.
 - `specify` (optional, during): turn an approved design package into an executable plan. Call a brick by name; never copy, modify or rename it.

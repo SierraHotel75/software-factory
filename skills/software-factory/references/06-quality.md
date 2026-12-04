@@ -11,7 +11,7 @@ When the batches are built, before any release work.
 
 ## Bricks
 
-Resolve the phase bricks first: `node <skillDir>/scripts/bricks.mjs <projectDir> quality`. Read `bricks` and `errors`; if the command reports errors, show them, use the defaults it prints and never rewrite `docs/bricks.json`.
+Resolve the phase bricks first: `node <skillDir>/scripts/bricks.mjs <projectDir> quality`. Read `bricks` and `errors`; if the command reports errors, show them, use the bricks it prints and never rewrite `docs/bricks.json`.
 
 - `verification-before-completion` (mandatory, at gate): prove each claim before declaring work done.
 - `requesting-code-review` (mandatory, at gate): get an independent review of the change.

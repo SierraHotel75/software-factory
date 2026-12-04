@@ -15,7 +15,15 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { PHASES, MOMENTS, loadBricks, validateDefaults, validateProject } from './bricks.mjs';
+import {
+  PHASES,
+  MOMENTS,
+  loadBricks,
+  resolveBricks,
+  validateDefaults,
+  validatePersonal,
+  validateProject,
+} from './bricks.mjs';
 
 const HOST = '127.0.0.1';
 const MAX_BODY = 64 * 1024;
@@ -232,48 +240,67 @@ function readBody(req, limit) {
   });
 }
 
-async function inspectProjectFile(projectDir) {
-  const docsDir = path.join(projectDir, 'docs');
-  const file = path.join(docsDir, 'bricks.json');
-
+async function inspectTarget(directory, file, { insideParent = null } = {}) {
+  let directoryInfo = null;
   try {
-    const realProject = await realpath(projectDir);
-    const realDocs = await realpath(docsDir);
-    if (!isInside(realProject, realDocs)) {
-      return { docsDir, file, error: 'refusing to write: the docs directory escapes the project' };
-    }
+    directoryInfo = await lstat(directory);
   } catch (error) {
-    if (error.code !== 'ENOENT') return { docsDir, file, error: `refusing to write: ${error.message}` };
+    if (error.code !== 'ENOENT') {
+      return { directory, file, error: `refusing to write: ${error.message}` };
+    }
+  }
+
+  if (directoryInfo) {
+    if (directoryInfo.isSymbolicLink()) {
+      return { directory, file, error: 'refusing to write through a symbolic link' };
+    }
+    if (!directoryInfo.isDirectory()) {
+      return { directory, file, error: `refusing to write: ${directory} is not a directory` };
+    }
+  }
+
+  if (insideParent) {
+    try {
+      const realParent = await realpath(insideParent);
+      const realDirectory = await realpath(directory);
+      if (!isInside(realParent, realDirectory)) {
+        return { directory, file, error: 'refusing to write: the directory escapes its parent' };
+      }
+    } catch (error) {
+      if (error.code !== 'ENOENT') {
+        return { directory, file, error: `refusing to write: ${error.message}` };
+      }
+    }
   }
 
   let info;
   try {
     info = await lstat(file);
   } catch (error) {
-    if (error.code === 'ENOENT') return { docsDir, file, missing: true };
-    return { docsDir, file, error: `refusing to write: ${error.message}` };
+    if (error.code === 'ENOENT') return { directory, file, missing: true };
+    return { directory, file, error: `refusing to write: ${error.message}` };
   }
 
   if (info.isSymbolicLink()) {
-    return { docsDir, file, error: 'refusing to write through a symbolic link' };
+    return { directory, file, error: 'refusing to write through a symbolic link' };
   }
   if (!info.isFile()) {
-    return { docsDir, file, error: 'refusing to write: docs/bricks.json is not a regular file' };
+    return { directory, file, error: `refusing to write: ${file} is not a regular file` };
   }
 
   let text;
   try {
     text = await readFile(file, 'utf8');
   } catch (error) {
-    return { docsDir, file, error: `refusing to write: ${error.message}` };
+    return { directory, file, error: `refusing to write: ${error.message}` };
   }
 
-  return { docsDir, file, text };
+  return { directory, file, text };
 }
 
-async function writeProjectFile(docsDir, file, text) {
-  await mkdir(docsDir, { recursive: true });
-  const temp = path.join(docsDir, `.bricks.json.${randomBytes(8).toString('hex')}.tmp`);
+async function writeBricksFile(directory, file, text) {
+  await mkdir(directory, { recursive: true });
+  const temp = path.join(directory, `.bricks.json.${randomBytes(8).toString('hex')}.tmp`);
   let handle;
   try {
     handle = await open(temp, 'wx', 0o600);
@@ -293,20 +320,51 @@ async function writeProjectFile(docsDir, file, text) {
   }
 }
 
+async function readPersonalLayer(userDir, defaults) {
+  const file = path.join(userDir, 'bricks.json');
+  let text;
+  try {
+    text = await readFile(file, 'utf8');
+  } catch (error) {
+    if (error.code === 'ENOENT') return { data: null, errors: [] };
+    return { data: null, errors: [`${file}: ${error.message}`] };
+  }
+
+  const parsed = parseText(text);
+  if (parsed.error) return { data: null, errors: [`${file}: ${parsed.error}`] };
+
+  const errors = validatePersonal(parsed.data, defaults);
+  if (errors.length > 0) {
+    return { data: null, errors: errors.map((error) => `${file}: ${error}`) };
+  }
+  return { data: parsed.data, errors: [] };
+}
+
+function personalIdsOf(personal) {
+  const ids = new Set();
+  if (personal && Array.isArray(personal.add)) {
+    for (const brick of personal.add) {
+      if (brick && typeof brick.id === 'string') ids.add(brick.id);
+    }
+  }
+  return ids;
+}
+
 /**
  * Start the local brick editor server.
  *
  * The server binds 127.0.0.1 only, checks the exact Host header on every
  * request, requires X-Bricks-Token on /api/*, checks Origin and content type
- * on PUT, and writes nothing except <projectDir>/docs/bricks.json.
+ * on PUT, and writes only <projectDir>/docs/bricks.json or <userDir>/bricks.json.
  */
-export async function startEditor({ skillDir, projectDir, skillRoots, port = 0 }) {
+export async function startEditor({ skillDir, projectDir, userDir, skillRoots, port = 0 }) {
   if (!skillDir || !projectDir) {
     throw new TypeError('startEditor requires skillDir and projectDir');
   }
 
   const resolvedSkillDir = path.resolve(skillDir);
   const resolvedProjectDir = path.resolve(projectDir);
+  const resolvedUserDir = path.resolve(userDir ?? path.join(os.homedir(), '.software-factory'));
   const token = randomBytes(TOKEN_BYTES).toString('hex');
   const roots =
     skillRoots === undefined
@@ -346,7 +404,22 @@ export async function startEditor({ skillDir, projectDir, skillRoots, port = 0 }
 
     const parsed = parseText(raw.toString('utf8'));
     if (parsed.error) {
-      sendError(res, 400, `project: ${parsed.error}`);
+      sendError(res, 400, `body: ${parsed.error}`);
+      return;
+    }
+
+    const envelope = parsed.data;
+    if (
+      typeof envelope !== 'object'
+      || envelope === null
+      || Array.isArray(envelope)
+      || Object.keys(envelope).some((key) => key !== 'scope' && key !== 'bricks')
+      || (envelope.scope !== 'project' && envelope.scope !== 'user')
+      || typeof envelope.bricks !== 'object'
+      || envelope.bricks === null
+      || Array.isArray(envelope.bricks)
+    ) {
+      sendError(res, 400, 'body must be {scope: "project" or "user", bricks: {...}}');
       return;
     }
 
@@ -356,13 +429,30 @@ export async function startEditor({ skillDir, projectDir, skillRoots, port = 0 }
       return;
     }
 
-    const projectErrors = validateProject(parsed.data, defaults.data);
-    if (projectErrors.length > 0) {
-      sendJson(res, 400, { errors: projectErrors });
-      return;
+    const scope = envelope.scope;
+    const personalLayer = await readPersonalLayer(resolvedUserDir, defaults.data);
+    const personalIds = personalIdsOf(personalLayer.data);
+
+    let location;
+    if (scope === 'user') {
+      const personalErrors = validatePersonal(envelope.bricks, defaults.data);
+      if (personalErrors.length > 0) {
+        sendJson(res, 400, { errors: personalErrors });
+        return;
+      }
+      location = await inspectTarget(resolvedUserDir, path.join(resolvedUserDir, 'bricks.json'));
+    } else {
+      const projectErrors = validateProject(envelope.bricks, defaults.data, { personalIds });
+      if (projectErrors.length > 0) {
+        sendJson(res, 400, { errors: projectErrors });
+        return;
+      }
+      const docsDir = path.join(resolvedProjectDir, 'docs');
+      location = await inspectTarget(docsDir, path.join(docsDir, 'bricks.json'), {
+        insideParent: resolvedProjectDir,
+      });
     }
 
-    const location = await inspectProjectFile(resolvedProjectDir);
     if (location.error) {
       sendError(res, 409, location.error);
       return;
@@ -374,7 +464,9 @@ export async function startEditor({ skillDir, projectDir, skillRoots, port = 0 }
         sendJson(res, 409, { errors: [`${location.file}: ${current.error}`] });
         return;
       }
-      const currentErrors = validateProject(current.data, defaults.data);
+      const currentErrors = scope === 'user'
+        ? validatePersonal(current.data, defaults.data)
+        : validateProject(current.data, defaults.data, { personalIds });
       if (currentErrors.length > 0) {
         sendJson(res, 409, {
           errors: currentErrors.map((error) => `${location.file}: ${error}`),
@@ -383,20 +475,15 @@ export async function startEditor({ skillDir, projectDir, skillRoots, port = 0 }
       }
     }
 
-    const text = `${JSON.stringify(parsed.data, null, 2)}\n`;
+    const text = `${JSON.stringify(envelope.bricks, null, 2)}\n`;
     try {
-      await writeProjectFile(location.docsDir, location.file, text);
+      await writeBricksFile(location.directory, location.file, text);
     } catch (error) {
-      sendError(res, 500, `could not write docs/bricks.json: ${error.message}`);
+      sendError(res, 500, `could not write ${location.file}: ${error.message}`);
       return;
     }
 
-    const result = await loadBricks(resolvedSkillDir, resolvedProjectDir);
-    if (result.errors.length > 0) {
-      sendJson(res, 500, { errors: result.errors });
-      return;
-    }
-
+    const result = await loadBricks(resolvedSkillDir, resolvedProjectDir, { userDir: resolvedUserDir });
     sendJson(res, 200, { bricks: result.bricks });
   }
 
@@ -429,12 +516,16 @@ export async function startEditor({ skillDir, projectDir, skillRoots, port = 0 }
           return;
         }
         const defaults = await readDefaults(resolvedSkillDir);
-        const result = await loadBricks(resolvedSkillDir, resolvedProjectDir);
+        const result = await loadBricks(resolvedSkillDir, resolvedProjectDir, {
+          userDir: resolvedUserDir,
+        });
         sendJson(res, 200, {
           phases: PHASES,
           moments: MOMENTS,
           defaults: defaults.data,
           bricks: result.bricks,
+          personal: result.personal,
+          personalBricks: resolveBricks(defaults.data, null, result.personal),
           project: result.project,
           errors: result.errors,
           installed,

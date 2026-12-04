@@ -100,9 +100,18 @@ The plugin references the skills below; it never ships, copies or redistributes 
 
 `floorplan` is the one mandatory brick, and it is locked: it draws an interactive map of the code, or of the spec before the code exists. It needs Node 18+ and Claude Code or Codex. The skill offers to install it; you may refuse, and the step is then recorded as skipped with the reason. It never publishes a map or signs up by email without your consent.
 
+## Your own bricks
+
+The shipped bricks are a recommended base. Add your own skills on top, for all projects or for one:
+
+- For all your projects, create `~/.software-factory/bricks.json`. Its added ids start with `my-`, and `{"local": true}` means a skill installed on this machine.
+- For one project, use `docs/bricks.json` in that project. Project entries win over personal ones.
+
+The skill reads the shipped defaults, then the personal file, then the project file. An invalid personal file is reported and ignored, and the project file still applies.
+
 ## Editing bricks by hand
 
-`docs/bricks.json` in your project adds, moves or disables bricks for that project, and the skill reads it at every phase. Without Node, or when you prefer to edit it yourself, keep it valid:
+`docs/bricks.json` in your project adds, moves or disables bricks for that project, and the skill reads it at every phase. The personal `~/.software-factory/bricks.json` has the same shape for all your projects. Without Node, or when you prefer to edit it yourself, keep it valid:
 
 ```json
 {
@@ -124,14 +133,14 @@ The plugin references the skills below; it never ships, copies or redistributes 
 }
 ```
 
-- `add` entries use exactly `id`, `skill`, `phase`, `moment`, `mandatory`, `when` and `source`; a source is `{url, install}` with an `https` URL, `{builtin}`, or `{local: true}` for a skill inside the project.
-- `move` maps a known brick id to `{phase, moment}`; `disable` lists known brick ids.
+- `add` entries use exactly `id`, `skill`, `phase`, `moment`, `mandatory`, `when` and `source`; a source is `{url, install}` with an `https` URL, `{builtin}`, or `{local: true}` for a skill inside the project or, in the personal file, installed on this machine.
+- `move` maps a known brick id to `{phase, moment}`; `disable` lists known brick ids. In a project file, an unknown `my-` id is ignored so the file still works for a teammate who does not have that personal brick.
 - Never set `locked`, and never move or disable a locked brick such as `floorplan`.
-- An invalid file is reported, the defaults are used, and the file is never overwritten.
+- An invalid file is reported and never overwritten: an invalid personal file is ignored and the project still applies; an invalid project file falls back to the layers below.
 
 ## Visual brick editor
 
-For a browser view of the same file, run `node skills/software-factory/scripts/editor.mjs <projectDir>` and open the printed URL; the token after `#` is required. The page shows the phases in cycle order, lets you drag bricks or use a keyboard "move to" menu, and offers Save, Disable and Remove. It serves only on `127.0.0.1` and writes only `docs/bricks.json` when you press Save.
+For a browser view of the same files, run `node skills/software-factory/scripts/editor.mjs <projectDir>` and open the printed URL; the token after `#` is required. The page shows the phases in cycle order, lets you drag bricks or use a keyboard "move to" menu, and offers Save, Disable and Remove. A scope switch chooses "This project" (`docs/bricks.json`) or "All my projects" (`~/.software-factory/bricks.json`). It serves only on `127.0.0.1` and writes only the chosen file when you press Save.
 
 ## Requirements
 

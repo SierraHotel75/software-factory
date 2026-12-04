@@ -54,7 +54,8 @@ Verified in the `vercel-labs/skills` README and `docs/commands.md`:
 Do not run it, or any `npx` command, without the consent for that install; the search consent never installs. Before asking, show the exact command; if it pipes a remote script into a shell or auto-confirms (`npx -y`), say so and give the source URL to read first.
 
 After consent, install the skill, then record it as a project brick in `docs/bricks.json` under
-`add`, using exactly these keys: `id`, `skill`, `phase`, `moment`, `mandatory`, `when`, `source`.
+`add` (or in the personal `~/.software-factory/bricks.json` with an id starting `my-` when the
+user asks for all projects), using exactly these keys: `id`, `skill`, `phase`, `moment`, `mandatory`, `when`, `source`.
 Never add `locked`. A source is `{url, install}` with an `https` URL, `{builtin}`, or
 `{local: true}` for a skill inside the project. Call the skill by name; never copy, modify or rename
 it.

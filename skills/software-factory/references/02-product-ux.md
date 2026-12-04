@@ -10,7 +10,7 @@ After the idea is settled and before the architecture, when the product has an i
 
 ## Bricks
 
-Resolve the phase bricks first: `node <skillDir>/scripts/bricks.mjs <projectDir> product-ux`. Read `bricks` and `errors`; if the command reports errors, show them, use the defaults it prints and never rewrite `docs/bricks.json`.
+Resolve the phase bricks first: `node <skillDir>/scripts/bricks.mjs <projectDir> product-ux`. Read `bricks` and `errors`; if the command reports errors, show them, use the bricks it prints and never rewrite `docs/bricks.json`.
 
 - `brainstorming` (mandatory, at start): explore the product shape before committing.
 - `domain-modeling` (mandatory, during): name the product concepts before designing screens.

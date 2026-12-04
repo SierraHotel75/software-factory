@@ -39,12 +39,19 @@ const MAX_BODY = 64 * 1024;
 async function tempProject() {
   const parent = await mkdtemp(path.join(os.tmpdir(), 'bricks editor '));
   const dir = path.join(parent, 'mes projets é ');
+  const user = path.join(parent, 'home é ');
   await mkdir(path.join(dir, 'docs'), { recursive: true });
-  return { parent, dir };
+  await mkdir(user, { recursive: true });
+  return { parent, dir, user };
 }
 
 function projectBody(overrides = {}) {
   return JSON.stringify({ version: 1, ...overrides });
+}
+
+function scopedBody(scope, body) {
+  const bricks = typeof body === 'string' ? JSON.parse(body) : body;
+  return JSON.stringify({ scope, bricks });
 }
 
 function originOf(editor) {
@@ -53,14 +60,19 @@ function originOf(editor) {
 }
 
 async function start(t, options = {}) {
-  const { parent, dir } = await tempProject();
+  const { parent, dir, user } = await tempProject();
   if (options.project !== undefined) {
     const text = typeof options.project === 'string' ? options.project : JSON.stringify(options.project);
     await writeFile(path.join(dir, 'docs', 'bricks.json'), text, 'utf8');
   }
+  if (options.personal !== undefined) {
+    const text = typeof options.personal === 'string' ? options.personal : JSON.stringify(options.personal);
+    await writeFile(path.join(user, 'bricks.json'), text, 'utf8');
+  }
   const editor = await startEditor({
     skillDir: options.skillDir ?? skillDir,
     projectDir: dir,
+    userDir: options.userDir ?? user,
     skillRoots: options.skillRoots ?? [],
     ...(options.port === undefined ? {} : { port: options.port }),
   });
@@ -68,7 +80,7 @@ async function start(t, options = {}) {
     await editor.close();
     await rm(parent, { recursive: true, force: true });
   });
-  return { editor, parent, dir, origin: originOf(editor) };
+  return { editor, parent, dir, user, origin: originOf(editor) };
 }
 
 function request(origin, { method = 'GET', path: requestPath = '/', headers = {}, body } = {}) {
@@ -101,7 +113,8 @@ async function apiState(origin, token, extraHeaders = {}) {
   });
 }
 
-async function putBricks(origin, token, body, extraHeaders = {}) {
+async function putBricks(origin, token, body, { scope = 'project', headers = {}, raw = false } = {}) {
+  const payload = raw ? body : scopedBody(scope, body);
   return request(origin, {
     method: 'PUT',
     path: '/api/bricks',
@@ -109,9 +122,9 @@ async function putBricks(origin, token, body, extraHeaders = {}) {
       'X-Bricks-Token': token,
       Origin: origin,
       'Content-Type': 'application/json',
-      ...extraHeaders,
+      ...headers,
     },
-    body,
+    body: payload,
   });
 }
 
@@ -264,6 +277,175 @@ test('GET /api/state returns phases, defaults, bricks and project', async (t) =>
   assert.equal(missingToken.status, 403);
 });
 
+test('GET /api/state exposes the personal layer and its resolved base', async (t) => {
+  const personalBrick = newBrick({ id: 'my-personal-build', skill: 'my-personal-skill' });
+  const personal = { version: 1, add: [personalBrick] };
+  const { editor, origin } = await start(t, { personal });
+
+  const res = await apiState(origin, editor.token);
+  assert.equal(res.status, 200, res.text);
+  const state = JSON.parse(res.text);
+
+  assert.deepEqual(state.personal, personal);
+  assert.ok(state.personalBricks.some((brick) => brick.id === 'my-personal-build'));
+  assert.ok(state.bricks.some((brick) => brick.id === 'my-personal-build'));
+  assert.equal(state.defaults.bricks.some((brick) => brick.id === 'my-personal-build'), false);
+});
+
+test('PUT with scope user writes only the personal file', async (t) => {
+  const { editor, origin, dir, user } = await start(t, {
+    project: { version: 1, disable: ['last30days-idea'] },
+  });
+  const projectFile = path.join(dir, 'docs', 'bricks.json');
+  const before = await readFile(projectFile);
+  const personal = { version: 1, add: [newBrick({ id: 'my-personal-build', skill: 'my-personal-skill' })] };
+
+  const res = await putBricks(origin, editor.token, personal, { scope: 'user' });
+  assert.equal(res.status, 200, res.text);
+  assert.deepEqual(JSON.parse(await readFile(path.join(user, 'bricks.json'), 'utf8')), personal);
+  assert.deepEqual(await readFile(projectFile), before, 'the project file is untouched');
+  const payload = JSON.parse(res.text);
+  assert.ok(payload.bricks.some((brick) => brick.id === 'my-personal-build'));
+});
+
+test('PUT with scope project writes only the project file', async (t) => {
+  const personal = { version: 1, add: [newBrick({ id: 'my-personal-build', skill: 'my-personal-skill' })] };
+  const { editor, origin, dir, user } = await start(t, { personal });
+  const personalFile = path.join(user, 'bricks.json');
+  const before = await readFile(personalFile);
+  const project = { version: 1, disable: ['last30days-idea'] };
+
+  const res = await putBricks(origin, editor.token, project, { scope: 'project' });
+  assert.equal(res.status, 200, res.text);
+  assert.deepEqual(JSON.parse(await readFile(path.join(dir, 'docs', 'bricks.json'), 'utf8')), project);
+  assert.deepEqual(await readFile(personalFile), before, 'the personal file is untouched');
+});
+
+test('PUT rejects an invalid or missing scope without writing either file', async (t) => {
+  const { editor, origin, dir, user } = await start(t);
+  const bodies = [
+    JSON.stringify({ scope: 'workspace', bricks: { version: 1 } }),
+    JSON.stringify({ bricks: { version: 1 } }),
+    JSON.stringify({ scope: 'user', bricks: { version: 1 }, path: '../../outside.json' }),
+  ];
+
+  for (const body of bodies) {
+    const res = await putBricks(origin, editor.token, body, { raw: true });
+    assert.equal(res.status, 400, `${body} must be rejected`);
+  }
+  await assert.rejects(readFile(path.join(dir, 'docs', 'bricks.json')), { code: 'ENOENT' });
+  await assert.rejects(readFile(path.join(user, 'bricks.json')), { code: 'ENOENT' });
+});
+
+test('PUT refuses a symlinked personal file', async (t) => {
+  const { editor, origin, parent, user } = await start(t);
+  const file = path.join(user, 'bricks.json');
+  const target = path.join(parent, 'outside-personal.json');
+  const outside = JSON.stringify({ version: 1 });
+  await writeFile(target, outside, 'utf8');
+
+  try {
+    await symlink(target, file, 'file');
+  } catch (error) {
+    if (['EPERM', 'EACCES', 'ENOTSUP', 'ENOSYS'].includes(error.code)) {
+      t.skip(`file symlinks are not permitted here (${error.code})`);
+      return;
+    }
+    throw error;
+  }
+
+  const personal = { version: 1, add: [newBrick({ id: 'my-personal-build', skill: 'my-personal-skill' })] };
+  const res = await putBricks(origin, editor.token, personal, { scope: 'user' });
+  assert.ok([403, 409].includes(res.status), `symlink rejected, got ${res.status}`);
+  assert.equal(await readFile(target, 'utf8'), outside, 'symlink target is untouched');
+  assert.ok((await lstat(file)).isSymbolicLink(), 'link is left in place');
+});
+
+test('PUT refuses a symlinked personal directory', async (t) => {
+  const parent = await mkdtemp(path.join(os.tmpdir(), 'bricks editor home link '));
+  const real = path.join(parent, 'real-home');
+  const link = path.join(parent, 'linked-home');
+  const project = path.join(parent, 'project');
+  await mkdir(real, { recursive: true });
+  await mkdir(path.join(project, 'docs'), { recursive: true });
+
+  try {
+    await symlink(real, link, 'junction');
+  } catch (error) {
+    if (['EPERM', 'EACCES', 'ENOTSUP', 'ENOSYS'].includes(error.code)) {
+      t.skip(`directory symlinks are not permitted here (${error.code})`);
+      await rm(parent, { recursive: true, force: true });
+      return;
+    }
+    throw error;
+  }
+
+  const editor = await startEditor({
+    skillDir,
+    projectDir: project,
+    userDir: link,
+    skillRoots: [],
+  });
+  t.after(async () => {
+    await editor.close();
+    await rm(parent, { recursive: true, force: true });
+  });
+
+  const res = await putBricks(
+    originOf(editor),
+    editor.token,
+    { version: 1, add: [newBrick({ id: 'my-personal-build', skill: 'my-personal-skill' })] },
+    { scope: 'user' },
+  );
+  assert.ok([403, 409].includes(res.status), `symlinked directory rejected, got ${res.status}`);
+  await assert.rejects(readFile(path.join(real, 'bricks.json')), { code: 'ENOENT' });
+});
+
+test('PUT refuses to overwrite an invalid personal file', async (t) => {
+  const { editor, origin, user } = await start(t);
+  const file = path.join(user, 'bricks.json');
+
+  for (const invalid of ['{ this is not JSON', JSON.stringify({ version: 2 })]) {
+    await writeFile(file, invalid, 'utf8');
+    const before = await readFile(file);
+
+    const personal = { version: 1, add: [newBrick({ id: 'my-personal-build', skill: 'my-personal-skill' })] };
+    const res = await putBricks(origin, editor.token, personal, { scope: 'user' });
+    assert.equal(res.status, 409, res.text);
+    assert.ok(JSON.parse(res.text).errors.length > 0);
+
+    assert.deepEqual(await readFile(file), before, 'invalid bytes are left untouched');
+  }
+});
+
+test('PUT project accepts a personal brick move, disable and replacement', async (t) => {
+  const personal = {
+    version: 1,
+    add: [
+      newBrick({ id: 'my-personal-build', skill: 'my-personal-skill' }),
+      newBrick({ id: 'my-personal-quality', skill: 'my-other-skill', phase: 'quality', moment: 'gate' }),
+    ],
+  };
+  const { editor, origin, dir } = await start(t, { personal });
+  const project = {
+    version: 1,
+    add: [newBrick({ id: 'my-personal-build', skill: 'project-skill', phase: 'quality', moment: 'gate' })],
+    move: { 'my-personal-quality': { phase: 'release', moment: 'start' } },
+    disable: [],
+  };
+
+  const res = await putBricks(origin, editor.token, project, { scope: 'project' });
+  assert.equal(res.status, 200, res.text);
+  const written = JSON.parse(await readFile(path.join(dir, 'docs', 'bricks.json'), 'utf8'));
+  assert.deepEqual(written, project);
+  const payload = JSON.parse(res.text);
+  const replaced = payload.bricks.filter((brick) => brick.id === 'my-personal-build');
+  assert.equal(replaced.length, 1);
+  assert.equal(replaced[0].skill, 'project-skill');
+  const moved = payload.bricks.find((brick) => brick.id === 'my-personal-quality');
+  assert.equal(moved.phase, 'release');
+});
+
 test('PUT writes only docs/bricks.json', async (t) => {
   const { editor, origin, dir } = await start(t);
   await writeFile(path.join(dir, 'docs', 'notes.txt'), 'keep me', 'utf8');
@@ -328,7 +510,7 @@ test('PUT refuses a locked-brick change', async (t) => {
 
 test('PUT rejects invalid JSON with 400', async (t) => {
   const { editor, origin, dir } = await start(t);
-  const res = await putBricks(origin, editor.token, '{ broken');
+  const res = await putBricks(origin, editor.token, '{ broken', { raw: true });
   assert.equal(res.status, 400, res.text);
   assert.ok(JSON.parse(res.text).errors.length > 0);
   await assert.rejects(readFile(path.join(dir, 'docs', 'bricks.json')), { code: 'ENOENT' });
@@ -452,9 +634,10 @@ test('PUT rejects a body above 64 KiB with 413', async (t) => {
 });
 
 test('CLI prints the editor URL', async (t) => {
-  const { parent, dir } = await tempProject();
+  const { parent, dir, user } = await tempProject();
   const child = spawn(process.execPath, [editorPath, dir], {
     stdio: ['ignore', 'pipe', 'pipe'],
+    env: { ...process.env, HOME: user, USERPROFILE: user },
   });
   t.after(async () => {
     if (child.exitCode === null && !child.killed) child.kill();
@@ -513,7 +696,11 @@ test('plugin skills are found below the plugin cache, namespaced', async (t) => 
   await mkdir(path.join(installed, '.claude-plugin'), { recursive: true });
   await writeFile(path.join(installed, '.claude-plugin', 'plugin.json'), '{"name":"demo"}', 'utf8');
 
-  editor = await startEditor({ skillDir, projectDir: parent });
+  editor = await startEditor({
+    skillDir,
+    projectDir: parent,
+    userDir: path.join(parent, '.software-factory'),
+  });
   const response = await fetch(`${originOf(editor)}/api/state`, { headers: { 'X-Bricks-Token': editor.token } });
   const state = await response.json();
   assert.deepEqual(state.installed.map((skill) => skill.name), ['demo:deep-skill']);
@@ -597,6 +784,10 @@ test('editor.js sets dynamic text instead of building HTML', async () => {
   assert.ok(script.includes('Move to'), 'a keyboard move menu exists');
   assert.ok(script.includes('Disable') && script.includes('Remove'), 'disable and remove are offered');
   assert.ok(script.includes('https://'), 'the unsourced-skill rule asks for an https URL');
+  assert.ok(script.includes('switchScope'), 'the scope switch is wired');
+  assert.ok(script.includes("'user'") || script.includes('"user"'), 'the user scope is sent to the server');
+  assert.ok(script.includes('my-'), 'user-scope ids get the my- prefix');
+  assert.ok(script.includes('confirm('), 'switching scope with unsaved changes asks first');
 });
 
 test('the page exposes the board, installed skills and the add form', async () => {
@@ -609,7 +800,11 @@ test('the page exposes the board, installed skills and the add form', async () =
     'id="skill-search"',
     'id="installed"',
     'id="add-form"',
-    'Local skill (not shareable)',
+    'id="scope-project"',
+    'id="scope-user"',
+    'This project',
+    'All my projects',
+    'Local skill inside this project',
     'Search installed skills',
     'Save',
   ]) {
@@ -636,6 +831,64 @@ test('a draft preserves the project entries it did not change', () => {
   };
   const draft = normalizeDraft(existing);
   assert.deepEqual(projectForSave(draft), existing);
+});
+
+test('a project draft preserves moves and disables for hidden or absent bricks', () => {
+  const existing = {
+    version: 1,
+    add: [newBrick({ id: 'kept-build', skill: 'kept-skill' })],
+    move: {
+      'base-skill': { phase: 'build', moment: 'during' },
+      'my-absent-brick': { phase: 'release', moment: 'start' },
+    },
+    disable: ['my-absent-disabled-brick'],
+  };
+  const draft = normalizeDraft(existing);
+
+  assert.equal(moveBrick(draft, 'base-skill', 'quality', 'gate', pageDefaults()), true);
+  const saved = projectForSave(draft);
+  assert.deepEqual(saved.move['my-absent-brick'], { phase: 'release', moment: 'start' });
+  assert.deepEqual(saved.disable, ['my-absent-disabled-brick']);
+  assert.deepEqual(saved.add, existing.add);
+  assert.deepEqual(saved.move['base-skill'], { phase: 'quality', moment: 'gate' });
+});
+
+test('the user scope adds bricks with the my- prefix', () => {
+  const defaults = pageDefaults();
+  const draft = normalizeDraft(null);
+  const result = addBrick(draft, newBrick(), defaults, { idPrefix: 'my-' });
+
+  assert.deepEqual(result.errors, []);
+  assert.match(result.id, /^my-[a-z0-9][a-z0-9-]*$/);
+  assert.equal(draft.add[0].id, result.id);
+});
+
+test('a project add replaces the personal brick it shadows on the board', () => {
+  const base = {
+    version: 1,
+    bricks: [
+      ...pageDefaults().bricks,
+      {
+        id: 'my-personal-skill',
+        skill: 'my-personal-skill',
+        phase: 'idea',
+        moment: 'during',
+        mandatory: false,
+        when: 'Personal.',
+        source: { local: true },
+      },
+    ],
+  };
+  const draft = normalizeDraft({
+    version: 1,
+    add: [newBrick({ id: 'my-personal-skill', skill: 'project-skill', phase: 'quality', moment: 'gate' })],
+  });
+
+  const view = displayedBricks(base, draft);
+  const matches = view.filter((entry) => entry.brick.id === 'my-personal-skill');
+  assert.equal(matches.length, 1, 'the personal brick is not duplicated');
+  assert.equal(matches[0].brick.skill, 'project-skill');
+  assert.equal(matches[0].added, true);
 });
 
 test('moving a default brick records a move and returning home removes it', () => {

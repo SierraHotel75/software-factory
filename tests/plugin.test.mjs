@@ -38,7 +38,7 @@ test('name and version are the same everywhere', async () => {
     [plugin.name, marketplace.name, codex.name, agents.name],
     ['software-factory', 'software-factory', 'software-factory', 'software-factory'],
   );
-  assert.deepEqual([pkg.version, plugin.version, codex.version], ['0.1.0', '0.1.0', '0.1.0']);
+  assert.deepEqual([pkg.version, plugin.version, codex.version], ['0.2.0', '0.2.0', '0.2.0']);
   assert.deepEqual(marketplace.plugins.map((entry) => entry.name), ['software-factory']);
   assert.deepEqual(agents.plugins.map((entry) => entry.name), ['software-factory']);
 });

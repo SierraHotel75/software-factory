@@ -11,7 +11,7 @@ At the start, before any product or code work. Read it again if the idea, the us
 
 ## Bricks
 
-Resolve the phase bricks first: `node <skillDir>/scripts/bricks.mjs <projectDir> idea`. Read `bricks` and `errors`; if the command reports errors, show them, use the defaults it prints and never rewrite `docs/bricks.json`.
+Resolve the phase bricks first: `node <skillDir>/scripts/bricks.mjs <projectDir> idea`. Read `bricks` and `errors`; if the command reports errors, show them, use the bricks it prints and never rewrite `docs/bricks.json`.
 
 - `grilling` (mandatory, at start): stress-test the idea. Expect its weak points and the assumptions that must be tested. In C or as a delegate, run it as a self-review, with no sub-agent and no question, recorded as Rulings; in A and B ask its questions when it runs, before the phase documents.
 - The command is the list: it returns the phase bricks with their `when`. The usual optional ones cover evidence (`investigate`), framing (`strategize`), recent public signals (`last30days`, `firecrawl-search`) and business customers (`sales-icp`, `sales-competitors`); call one only when its `when` matches. Call a brick by name; never copy, modify or rename it.

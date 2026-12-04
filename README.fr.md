@@ -100,9 +100,18 @@ L'extension référence les skills ci-dessous ; elle ne les fournit, ne les copi
 
 `floorplan` est la seule brique obligatoire, et elle est verrouillée : elle dessine une carte interactive du code, ou du spec avant que le code existe. Elle demande Node 18+ et Claude Code ou Codex. Le skill propose de l'installer ; vous pouvez refuser, et l'étape est alors notée écartée avec la raison. Elle ne publie jamais de carte et n'inscrit jamais par e-mail sans votre accord.
 
+## Vos propres briques
+
+Les briques fournies sont une base recommandée. Ajoutez vos propres skills par-dessus, pour tous les projets ou pour un seul :
+
+- Pour tous vos projets, créez `~/.software-factory/bricks.json`. Les ids ajoutés commencent par `my-`, et `{"local": true}` désigne un skill installé sur cette machine.
+- Pour un projet, utilisez `docs/bricks.json` dans ce projet. Les entrées du projet l'emportent sur celles du fichier personnel.
+
+Le skill lit les valeurs par défaut, puis le fichier personnel, puis le fichier du projet. Un fichier personnel invalide est signalé et ignoré, et le fichier du projet s'applique quand même.
+
 ## Modifier les briques à la main
 
-`docs/bricks.json`, dans votre projet, ajoute, déplace ou désactive des briques pour ce projet ; le skill le lit à chaque phase. Sans Node, ou si vous préférez l'éditer vous-même, gardez-le valide :
+`docs/bricks.json`, dans votre projet, ajoute, déplace ou désactive des briques pour ce projet ; le skill le lit à chaque phase. Le fichier personnel `~/.software-factory/bricks.json` a la même forme pour tous vos projets. Sans Node, ou si vous préférez l'éditer vous-même, gardez-le valide :
 
 ```json
 {
@@ -124,14 +133,14 @@ L'extension référence les skills ci-dessous ; elle ne les fournit, ne les copi
 }
 ```
 
-- Les entrées `add` utilisent exactement `id`, `skill`, `phase`, `moment`, `mandatory`, `when` et `source` ; une source est `{url, install}` avec une URL `https`, `{builtin}`, ou `{local: true}` pour un skill présent dans le projet.
-- `move` associe un id de brique connu à `{phase, moment}` ; `disable` liste des ids de briques connus.
+- Les entrées `add` utilisent exactement `id`, `skill`, `phase`, `moment`, `mandatory`, `when` et `source` ; une source est `{url, install}` avec une URL `https`, `{builtin}`, ou `{local: true}` pour un skill présent dans le projet ou, dans le fichier personnel, installé sur cette machine.
+- `move` associe un id de brique connu à `{phase, moment}` ; `disable` liste des ids de briques connus. Dans un fichier de projet, un id `my-` inconnu est ignoré pour que le fichier reste utilisable par un coéquipier qui n'a pas cette brique personnelle.
 - N'écrivez jamais `locked`, et ne déplacez ni ne désactivez une brique verrouillée comme `floorplan`.
-- Un fichier invalide est signalé, les valeurs par défaut sont utilisées, et le fichier n'est jamais écrasé.
+- Un fichier invalide est signalé et jamais écrasé : un fichier personnel invalide est ignoré et le projet s'applique quand même ; un fichier de projet invalide retombe sur les couches inférieures.
 
 ## Éditeur visuel des briques
 
-Pour voir le même fichier dans un navigateur, lancez `node skills/software-factory/scripts/editor.mjs <projet>` et ouvrez l'URL affichée ; le jeton après `#` est obligatoire. La page montre les phases dans l'ordre du cycle, permet de glisser les briques ou d'utiliser un menu « move to » au clavier, et propose Save, Disable et Remove. Elle n'écoute que sur `127.0.0.1` et n'écrit `docs/bricks.json` que lorsque vous pressez Save.
+Pour voir les mêmes fichiers dans un navigateur, lancez `node skills/software-factory/scripts/editor.mjs <projet>` et ouvrez l'URL affichée ; le jeton après `#` est obligatoire. La page montre les phases dans l'ordre du cycle, permet de glisser les briques ou d'utiliser un menu « move to » au clavier, et propose Save, Disable et Remove. Un sélecteur de portée choisit « This project » (`docs/bricks.json`) ou « All my projects » (`~/.software-factory/bricks.json`). Elle n'écoute que sur `127.0.0.1` et n'écrit que le fichier choisi lorsque vous pressez Save.
 
 ## Prérequis
 

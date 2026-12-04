@@ -1,5 +1,6 @@
 import { realpathSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -45,7 +46,7 @@ function validateSource(source, where, { allowLocal }) {
 
   if (keys.includes('local')) {
     if (!allowLocal) {
-      return [`${where}.source: a local source is only allowed in project bricks`];
+      return [`${where}.source: a local source is only allowed in project or personal bricks`];
     }
     if (source.local !== true) {
       errors.push(`${where}.source.local: must be true`);
@@ -160,55 +161,90 @@ export function validateDefaults(data) {
   return errors;
 }
 
-export function validateProject(data, defaults) {
-  if (!isObject(data)) {
-    return ['project: must be an object'];
-  }
-
-  const errors = [];
-  for (const key of unknownKeys(data, PROJECT_KEYS)) {
-    errors.push(`project.${key}: unknown key`);
-  }
-  if (data.version !== 1) {
-    errors.push('project.version: must be 1');
-  }
-
-  const defaultBricks = isObject(defaults) && Array.isArray(defaults.bricks) ? defaults.bricks : [];
+function layerIndex(defaults, personal = null) {
   const byId = new Map();
   const locked = new Set();
-  for (const brick of defaultBricks) {
+  const bricks = isObject(defaults) && Array.isArray(defaults.bricks) ? defaults.bricks : [];
+  for (const brick of bricks) {
     if (isObject(brick) && typeof brick.id === 'string') {
       byId.set(brick.id, brick);
       if (brick.locked === true) locked.add(brick.id);
     }
   }
 
+  const personalIds = new Set();
+  if (isObject(personal) && Array.isArray(personal.add)) {
+    for (const brick of personal.add) {
+      if (isObject(brick) && typeof brick.id === 'string') personalIds.add(brick.id);
+    }
+  }
+
+  return { byId, locked, personalIds };
+}
+
+function validateLayer(data, options) {
+  const {
+    label,
+    known,
+    locked,
+    allowLocal,
+    requireMyPrefix = false,
+    ignoreUnknownMy = false,
+    replaceable = new Set(),
+    includeOwnAdds = false,
+  } = options;
+
+  if (!isObject(data)) {
+    return [`${label}: must be an object`];
+  }
+
+  const errors = [];
+  for (const key of unknownKeys(data, PROJECT_KEYS)) {
+    errors.push(`${label}.${key}: unknown key`);
+  }
+  if (data.version !== 1) {
+    errors.push(`${label}.version: must be 1`);
+  }
+
   const add = data.add === undefined ? [] : data.add;
+  const addedIds = new Set();
   if (!Array.isArray(add)) {
-    errors.push('project.add: must be an array');
+    errors.push(`${label}.add: must be an array`);
   } else {
     const seen = new Set();
     add.forEach((brick, index) => {
-      const where = `project.add[${index}]`;
-      errors.push(...validateBrick(brick, where, { allowLocked: false, allowLocal: true }));
+      const where = `${label}.add[${index}]`;
+      errors.push(...validateBrick(brick, where, { allowLocked: false, allowLocal }));
       if (isObject(brick) && typeof brick.id === 'string') {
-        if (byId.has(brick.id) || seen.has(brick.id)) {
+        if (requireMyPrefix && !brick.id.startsWith('my-')) {
+          errors.push(`${where}.id: must start with "my-"`);
+        }
+        if ((known.has(brick.id) && !replaceable.has(brick.id)) || seen.has(brick.id)) {
           errors.push(`${where}.id: duplicate id "${brick.id}"`);
         }
         seen.add(brick.id);
+        addedIds.add(brick.id);
       }
     });
   }
 
+  const referenced = includeOwnAdds ? new Set([...known.keys(), ...addedIds]) : known;
+  const referenceState = (id) => {
+    if (referenced.has(id)) return 'known';
+    if (ignoreUnknownMy && typeof id === 'string' && id.startsWith('my-')) return 'ignored';
+    return 'unknown';
+  };
+
   const move = data.move === undefined ? {} : data.move;
   if (!isObject(move)) {
-    errors.push('project.move: must be an object');
+    errors.push(`${label}.move: must be an object`);
   } else {
     for (const [id, position] of Object.entries(move)) {
-      const where = `project.move.${id}`;
-      if (!byId.has(id)) {
+      const where = `${label}.move.${id}`;
+      const state = referenceState(id);
+      if (state === 'unknown') {
         errors.push(`${where}: unknown brick id`);
-      } else if (locked.has(id)) {
+      } else if (state === 'known' && locked.has(id)) {
         errors.push(`${where}: locked brick cannot be moved`);
       }
       if (!isObject(position)) {
@@ -229,15 +265,18 @@ export function validateProject(data, defaults) {
 
   const disable = data.disable === undefined ? [] : data.disable;
   if (!Array.isArray(disable)) {
-    errors.push('project.disable: must be an array');
+    errors.push(`${label}.disable: must be an array`);
   } else {
     disable.forEach((id, index) => {
-      const where = `project.disable[${index}]`;
+      const where = `${label}.disable[${index}]`;
       if (typeof id !== 'string') {
         errors.push(`${where}: must be a brick id`);
-      } else if (!byId.has(id)) {
+        return;
+      }
+      const state = referenceState(id);
+      if (state === 'unknown') {
         errors.push(`${where}: unknown brick id "${id}"`);
-      } else if (locked.has(id)) {
+      } else if (state === 'known' && locked.has(id)) {
         errors.push(`${where}: locked brick "${id}" cannot be disabled`);
       }
     });
@@ -246,30 +285,74 @@ export function validateProject(data, defaults) {
   return errors;
 }
 
+export function validateProject(data, defaults, { personalIds = [] } = {}) {
+  const { byId, locked } = layerIndex(defaults);
+  return validateLayer(data, {
+    label: 'project',
+    known: byId,
+    locked,
+    allowLocal: true,
+    ignoreUnknownMy: true,
+    replaceable: new Set(personalIds),
+    includeOwnAdds: false,
+  });
+}
+
+export function validatePersonal(data, defaults) {
+  const { byId, locked } = layerIndex(defaults);
+  return validateLayer(data, {
+    label: 'personal',
+    known: byId,
+    locked,
+    allowLocal: true,
+    requireMyPrefix: true,
+    ignoreUnknownMy: false,
+    replaceable: new Set(),
+    includeOwnAdds: true,
+  });
+}
+
 function cloneBrick(brick) {
   return { ...brick, source: { ...brick.source } };
 }
 
-export function resolveBricks(defaults, project) {
+export function resolveBricks(defaults, project, personal = null) {
   const base = isObject(defaults) && Array.isArray(defaults.bricks) ? defaults.bricks : [];
   const entries = base.map((brick, index) => ({ brick: cloneBrick(brick), seq: index }));
+  const disabledIds = new Set();
+  let nextSeq = base.length;
 
-  const move = isObject(project) && isObject(project.move) ? project.move : {};
-  for (const entry of entries) {
-    const position = move[entry.brick.id];
-    if (isObject(position) && !entry.brick.locked) {
-      entry.brick.phase = position.phase;
-      entry.brick.moment = position.moment;
+  function applyLayer(layer, { replaceAdds }) {
+    if (!isObject(layer)) return;
+
+    const added = Array.isArray(layer.add) ? layer.add : [];
+    for (const brick of added) {
+      const existing = replaceAdds
+        ? entries.findIndex((entry) => entry.brick.id === brick.id)
+        : -1;
+      if (existing !== -1) {
+        entries[existing] = { brick: cloneBrick(brick), seq: entries[existing].seq };
+      } else {
+        entries.push({ brick: cloneBrick(brick), seq: nextSeq });
+        nextSeq += 1;
+      }
     }
+
+    const move = isObject(layer.move) ? layer.move : {};
+    for (const entry of entries) {
+      const position = move[entry.brick.id];
+      if (isObject(position) && !entry.brick.locked) {
+        entry.brick.phase = position.phase;
+        entry.brick.moment = position.moment;
+      }
+    }
+
+    const disabled = Array.isArray(layer.disable) ? layer.disable : [];
+    for (const id of disabled) disabledIds.add(id);
   }
 
-  const disabled = isObject(project) && Array.isArray(project.disable) ? project.disable : [];
-  const disabledIds = new Set(disabled);
-
-  const added = isObject(project) && Array.isArray(project.add) ? project.add : [];
-  added.forEach((brick, index) => {
-    entries.push({ brick: cloneBrick(brick), seq: base.length + index });
-  });
+  applyLayer(personal, { replaceAdds: false });
+  applyLayer(project, { replaceAdds: true });
 
   return entries
     .filter(({ brick }) => !disabledIds.has(brick.id))
@@ -300,49 +383,97 @@ async function readText(file) {
   }
 }
 
-export async function loadBricks(skillDir, projectDir) {
+export async function loadBricks(skillDir, projectDir, { userDir } = {}) {
   const defaultsFile = path.join(skillDir, 'bricks.json');
   const defaultsText = await readText(defaultsFile);
   if (defaultsText.missing) {
-    return { bricks: [], project: null, errors: [`${defaultsFile}: missing default bricks file`] };
+    return {
+      bricks: [],
+      project: null,
+      personal: null,
+      errors: [`${defaultsFile}: missing default bricks file`],
+    };
   }
   if (defaultsText.error) {
-    return { bricks: [], project: null, errors: [defaultsText.error] };
+    return { bricks: [], project: null, personal: null, errors: [defaultsText.error] };
   }
 
   const parsedDefaults = parseFile(defaultsText.text, defaultsFile);
   if (parsedDefaults.error) {
-    return { bricks: [], project: null, errors: [parsedDefaults.error] };
+    return { bricks: [], project: null, personal: null, errors: [parsedDefaults.error] };
   }
   const defaults = parsedDefaults.data;
   const defaultsErrors = validateDefaults(defaults);
   if (defaultsErrors.length > 0) {
-    return { bricks: [], project: null, errors: defaultsErrors };
+    return { bricks: [], project: null, personal: null, errors: defaultsErrors };
+  }
+
+  const resolvedUserDir = userDir ?? path.join(os.homedir(), '.software-factory');
+  const personalFile = path.join(resolvedUserDir, 'bricks.json');
+  const errors = [];
+  let personal = null;
+  const personalText = await readText(personalFile);
+  if (personalText.error) {
+    errors.push(personalText.error);
+  } else if (!personalText.missing) {
+    const parsedPersonal = parseFile(personalText.text, personalFile);
+    if (parsedPersonal.error) {
+      errors.push(parsedPersonal.error);
+    } else {
+      const personalErrors = validatePersonal(parsedPersonal.data, defaults);
+      if (personalErrors.length > 0) {
+        errors.push(...personalErrors.map((error) => `${personalFile}: ${error}`));
+      } else {
+        personal = parsedPersonal.data;
+      }
+    }
   }
 
   const projectFile = path.join(projectDir, 'docs', 'bricks.json');
   const projectText = await readText(projectFile);
   if (projectText.missing) {
-    return { bricks: resolveBricks(defaults, null), project: null, errors: [] };
+    return {
+      bricks: resolveBricks(defaults, null, personal),
+      project: null,
+      personal,
+      errors,
+    };
   }
   if (projectText.error) {
-    return { bricks: resolveBricks(defaults, null), project: null, errors: [projectText.error] };
+    return {
+      bricks: resolveBricks(defaults, null, personal),
+      project: null,
+      personal,
+      errors: [...errors, projectText.error],
+    };
   }
 
   const parsedProject = parseFile(projectText.text, projectFile);
   if (parsedProject.error) {
-    return { bricks: resolveBricks(defaults, null), project: null, errors: [parsedProject.error] };
+    return {
+      bricks: resolveBricks(defaults, null, personal),
+      project: null,
+      personal,
+      errors: [...errors, parsedProject.error],
+    };
   }
 
-  const projectErrors = validateProject(parsedProject.data, defaults);
+  const { personalIds } = layerIndex(defaults, personal);
+  const projectErrors = validateProject(parsedProject.data, defaults, { personalIds });
   if (projectErrors.length > 0) {
-    return { bricks: resolveBricks(defaults, null), project: null, errors: projectErrors };
+    return {
+      bricks: resolveBricks(defaults, null, personal),
+      project: null,
+      personal,
+      errors: [...errors, ...projectErrors.map((error) => `${projectFile}: ${error}`)],
+    };
   }
 
   return {
-    bricks: resolveBricks(defaults, parsedProject.data),
+    bricks: resolveBricks(defaults, parsedProject.data, personal),
     project: parsedProject.data,
-    errors: [],
+    personal,
+    errors,
   };
 }
 

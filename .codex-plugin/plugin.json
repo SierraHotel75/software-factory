@@ -1,6 +1,6 @@
 {
   "name": "software-factory",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Guide a software project from idea to a monitored release: one upfront intake, steps sized to the project, third-party skills referenced as bricks, and a tracking file that lets any new session resume.",
   "author": {
     "name": "software-factory contributors"

@@ -10,7 +10,7 @@ After the release, to set up monitoring and support, and whenever the user retur
 
 ## Bricks
 
-Resolve the phase bricks first: `node <skillDir>/scripts/bricks.mjs <projectDir> operations`. Read `bricks` and `errors`; if the command reports errors, show them, use the defaults it prints and never rewrite `docs/bricks.json`.
+Resolve the phase bricks first: `node <skillDir>/scripts/bricks.mjs <projectDir> operations`. Read `bricks` and `errors`; if the command reports errors, show them, use the bricks it prints and never rewrite `docs/bricks.json`.
 
 - No brick is mandatory in this phase.
 - Optional bricks: `measure` to define success metrics, `langfuse` when the app uses AI, `firecrawl-monitor` to watch web sources, `graphify` to re-read a codebase that has grown. Call one only when its `when` matches, by name; never copy, modify or rename it.

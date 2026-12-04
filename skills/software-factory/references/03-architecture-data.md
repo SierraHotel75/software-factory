@@ -12,7 +12,7 @@ After the product and UX are settled, before the plan is written. Read it again 
 
 ## Bricks
 
-Resolve the phase bricks first: `node <skillDir>/scripts/bricks.mjs <projectDir> architecture-data`. Read `bricks` and `errors`; if the command reports errors, show them, use the defaults it prints and never rewrite `docs/bricks.json`.
+Resolve the phase bricks first: `node <skillDir>/scripts/bricks.mjs <projectDir> architecture-data`. Read `bricks` and `errors`; if the command reports errors, show them, use the bricks it prints and never rewrite `docs/bricks.json`.
 
 - `domain-modeling` (mandatory, during): sharpen the domain model before choosing structures.
 - `floorplan` (mandatory, locked, at the gate): map the code, or the spec before the code.

@@ -159,14 +159,14 @@ function normalizeSource(source) {
   return { value: { url, install } };
 }
 
-function uniqueId(skill, phase, defaults, draft) {
-  const base = `${skill.replace(/:/g, '-')}-${phase}`;
+function uniqueId(skill, phase, defaults, draft, idPrefix) {
+  const base = `${idPrefix}${skill.replace(/:/g, '-')}-${phase}`;
   const used = new Set();
   for (const id of defaultsById(defaults).keys()) used.add(id);
   for (const brick of draft.add) used.add(brick.id);
 
   let candidate = base;
-  if (!ID_PATTERN.test(candidate)) candidate = `brick-${phase}`;
+  if (!ID_PATTERN.test(candidate)) candidate = `${idPrefix}brick-${phase}`;
   let suffix = 2;
   while (used.has(candidate)) {
     candidate = `${base}-${suffix}`;
@@ -180,7 +180,7 @@ function uniqueId(skill, phase, defaults, draft) {
  * an https URL and an install command, or the explicit local choice. Returns
  * { errors, id } and leaves the draft untouched on error.
  */
-export function addBrick(draft, input, defaults) {
+export function addBrick(draft, input, defaults, { idPrefix = '' } = {}) {
   const errors = [];
   const skill = typeof input.skill === 'string' ? input.skill.trim().toLowerCase() : '';
   if (!SKILL_PATTERN.test(skill)) {
@@ -196,7 +196,7 @@ export function addBrick(draft, input, defaults) {
 
   if (errors.length > 0) return { errors, id: null };
 
-  const id = uniqueId(skill, input.phase, defaults, draft);
+  const id = uniqueId(skill, input.phase, defaults, draft, idPrefix);
   draft.add.push({
     id,
     skill,
@@ -235,6 +235,14 @@ export function displayedBricks(defaults, draft) {
   }
 
   secure.add.forEach((brick, index) => {
+    const existing = entries.find((entry) => entry.brick.id === brick.id);
+    if (existing) {
+      existing.brick = cloneBrick(brick);
+      existing.added = true;
+      existing.locked = false;
+      existing.disabled = false;
+      return;
+    }
     entries.push({
       brick: cloneBrick(brick),
       added: true,
@@ -264,9 +272,13 @@ function element(tag, className, text) {
   return node;
 }
 
-function sourceText(source) {
+function sourceText(source, scope = 'project') {
   if (!source || typeof source !== 'object') return 'No source declared.';
-  if (source.local === true) return 'Local skill (not shareable).';
+  if (source.local === true) {
+    return scope === 'user'
+      ? 'Installed on this machine (not shareable).'
+      : 'Local skill inside this project (not shareable).';
+  }
   if (typeof source.builtin === 'string' && source.builtin !== '') {
     return `Built into ${source.builtin}.`;
   }
@@ -286,6 +298,9 @@ function startPage() {
   const searchInput = document.getElementById('skill-search');
   const skillCount = document.getElementById('skill-count');
   const installedList = document.getElementById('installed');
+  const projectScope = document.getElementById('scope-project');
+  const userScope = document.getElementById('scope-user');
+  const localSourceLabel = document.getElementById('local-source-label');
 
   const addPanel = document.getElementById('add-panel');
   const addForm = document.getElementById('add-form');
@@ -305,6 +320,7 @@ function startPage() {
   const cancelButton = document.getElementById('add-cancel');
 
   let state = null;
+  let scope = 'project';
   let draft = normalizeDraft(null);
   let dirty = false;
   let saving = false;
@@ -346,7 +362,13 @@ function startPage() {
     setStatus(message);
   }
 
-  function defaults() {
+  function baseDefaults() {
+    if (scope === 'user') {
+      return state && state.defaults ? state.defaults : { version: 1, bricks: [] };
+    }
+    if (state && Array.isArray(state.personalBricks)) {
+      return { version: 1, bricks: state.personalBricks };
+    }
     return state && state.defaults ? state.defaults : { version: 1, bricks: [] };
   }
 
@@ -391,7 +413,7 @@ function startPage() {
     const apply = element('button', 'apply-move', 'Apply move');
     apply.type = 'button';
     apply.addEventListener('click', () => {
-      if (!moveBrick(draft, entry.brick.id, phaseSelect.value, momentSelect.value, defaults())) return;
+      if (!moveBrick(draft, entry.brick.id, phaseSelect.value, momentSelect.value, baseDefaults())) return;
       markDirty(`Moved ${entry.brick.skill}. Press Save to keep it.`);
       renderBoard(entry.brick.id);
       focusCard(entry.brick.id, 'summary');
@@ -420,7 +442,7 @@ function startPage() {
     card.appendChild(badges);
 
     card.appendChild(element('p', 'card-when', brick.when));
-    card.appendChild(element('p', 'card-source', sourceText(brick.source)));
+    card.appendChild(element('p', 'card-source', sourceText(brick.source, scope)));
     card.appendChild(element('p', 'card-id', `id: ${brick.id}`));
 
     const actions = element('div', 'card-actions');
@@ -461,7 +483,7 @@ function startPage() {
           `${entry.disabled ? 'Enable' : 'Disable'} ${brick.skill}`,
         );
         toggle.addEventListener('click', () => {
-          if (!toggleDisabled(draft, brick.id, defaults())) return;
+          if (!toggleDisabled(draft, brick.id, baseDefaults())) return;
           markDirty(`${entry.disabled ? 'Enabled' : 'Disabled'} ${brick.skill}. Press Save to keep it.`);
           renderBoard();
         });
@@ -475,7 +497,7 @@ function startPage() {
 
   function renderBoard(focusId) {
     board.textContent = '';
-    const entries = displayedBricks(defaults(), draft);
+    const entries = displayedBricks(baseDefaults(), draft);
 
     for (const phase of PHASES) {
       const column = element('section', 'phase');
@@ -514,7 +536,7 @@ function startPage() {
           cell.classList.remove('drop-target');
           const id = event.dataTransfer?.getData('text/plain') || draggedId;
           if (!id) return;
-          if (!moveBrick(draft, id, phase, moment, defaults())) return;
+          if (!moveBrick(draft, id, phase, moment, baseDefaults())) return;
           const moved = entries.find((entry) => entry.brick.id === id);
           markDirty(`Moved ${moved ? moved.brick.skill : 'the brick'}. Press Save to keep it.`);
           renderBoard(id);
@@ -531,7 +553,7 @@ function startPage() {
   }
 
   function editionSource(skill) {
-    const bricks = defaults().bricks || [];
+    const bricks = baseDefaults().bricks || [];
     return bricks.find((brick) => brick.skill === skill) || null;
   }
 
@@ -556,7 +578,7 @@ function startPage() {
 
     const source = knownSource ? knownSource.source : null;
     if (source && (typeof source.url === 'string' || typeof source.builtin === 'string')) {
-      knownSourceText.textContent = sourceText(source);
+      knownSourceText.textContent = sourceText(source, scope);
       knownRadio.disabled = false;
       knownRadio.checked = true;
       addUrl.value = source.url ?? '';
@@ -618,7 +640,42 @@ function startPage() {
     }
   }
 
-  async function loadState() {
+  function updateScopeLabels() {
+    if (!localSourceLabel) return;
+    localSourceLabel.textContent = scope === 'user'
+      ? 'Installed on this machine (not shareable)'
+      : 'Local skill inside this project';
+  }
+
+  function applyScope(next) {
+    scope = next;
+    const radio = next === 'user' ? userScope : projectScope;
+    if (radio && !radio.checked) radio.checked = true;
+    updateScopeLabels();
+  }
+
+  async function switchScope(next) {
+    if (next === scope) return;
+    if (dirty && !window.confirm('Discard the unsaved changes in this scope?')) {
+      applyScope(scope);
+      return;
+    }
+    closeAddForm();
+    lockScope(true);
+    // The scope only changes once its draft has loaded, so a failed load can
+    // never leave one file's draft to be saved into the other.
+    await loadState(next);
+    applyScope(scope);
+    lockScope(false);
+  }
+
+  function lockScope(locked) {
+    projectScope.disabled = locked;
+    userScope.disabled = locked;
+    saveButton.disabled = locked || !dirty || saving;
+  }
+
+  async function loadState(target = scope) {
     setStatus('Loading…');
     try {
       const response = await fetch('/api/state', {
@@ -633,18 +690,22 @@ function startPage() {
       }
 
       state = payload;
-      draft = normalizeDraft(payload.project);
+      scope = target;
+      draft = normalizeDraft(scope === 'user' ? payload.personal : payload.project);
       dirty = false;
       updateSave();
       showErrors(Array.isArray(payload.errors) ? payload.errors : []);
       fillSelect(addPhase, PHASES, PHASE_LABELS);
       fillSelect(addMoment, MOMENTS, MOMENT_LABELS);
+      updateScopeLabels();
       renderBoard();
       renderInstalled();
       setStatus(
         Array.isArray(payload.errors) && payload.errors.length > 0
-          ? 'The project file has errors. Fix them before saving.'
-          : 'Loaded.',
+          ? 'A bricks file has errors. Fix it before saving.'
+          : scope === 'user'
+            ? 'Loaded all my projects.'
+            : 'Loaded this project.',
       );
     } catch {
       showErrors(['Could not reach the editor server. Is scripts/editor.mjs still running?']);
@@ -655,6 +716,7 @@ function startPage() {
   async function save() {
     if (saving) return;
     saving = true;
+    lockScope(true);
     // Cleared before the request so an edit made while saving stays dirty.
     dirty = false;
     updateSave();
@@ -668,7 +730,7 @@ function startPage() {
           'X-Bricks-Token': token,
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify(projectForSave(draft)),
+        body: JSON.stringify({ scope, bricks: projectForSave(draft) }),
       });
       const payload = await response.json().catch(() => null);
       if (!response.ok) {
@@ -684,7 +746,7 @@ function startPage() {
       setStatus('Save failed. Nothing was written.');
     } finally {
       saving = false;
-      updateSave();
+      lockScope(false);
     }
   }
 
@@ -694,6 +756,14 @@ function startPage() {
 
   saveButton.addEventListener('click', () => {
     save();
+  });
+
+  projectScope.addEventListener('change', () => {
+    if (projectScope.checked) switchScope('project');
+  });
+
+  userScope.addEventListener('change', () => {
+    if (userScope.checked) switchScope('user');
   });
 
   searchInput.addEventListener('input', () => {
@@ -730,7 +800,9 @@ function startPage() {
         when: addWhen.value,
         source,
       },
-      defaults(),
+      // Every shipped id stays reserved, including those the personal file hides.
+      { bricks: [...(state?.defaults?.bricks ?? []), ...baseDefaults().bricks] },
+      { idPrefix: scope === 'user' ? 'my-' : '' },
     );
 
     if (result.errors.length > 0) {

@@ -12,7 +12,7 @@ When quality has passed and the product is ready to go live.
 
 ## Bricks
 
-Resolve the phase bricks first: `node <skillDir>/scripts/bricks.mjs <projectDir> release`. Read `bricks` and `errors`; if the command reports errors, show them, use the defaults it prints and never rewrite `docs/bricks.json`.
+Resolve the phase bricks first: `node <skillDir>/scripts/bricks.mjs <projectDir> release`. Read `bricks` and `errors`; if the command reports errors, show them, use the bricks it prints and never rewrite `docs/bricks.json`.
 
 - `finishing-a-development-branch` (mandatory, at start): leave the branch cleanly, with the merge or hand-over step prepared but not run without agreement.
 - `floorplan` (mandatory, locked, at start): map the shipped system. In S this is the only map of the project; the architecture-data and build maps do not run. The rules and skip cases are in the architecture sheet.
